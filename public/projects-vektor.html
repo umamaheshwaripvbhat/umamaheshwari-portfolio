@@ -347,9 +347,20 @@
       .ov-close {
         position: fixed;
         right: clamp(20px, 3vw, 44px);
-        top: clamp(18px, 2.6vh, 32px);
+        top: 90px;
         z-index: 32;
         color: var(--txt);
+        padding: 9px 18px;
+        border: 1px solid rgba(231, 228, 238, 0.36);
+        background: rgba(15, 14, 20, 0.84);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        letter-spacing: 0.1em;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .ov-close:hover {
+        background: rgba(231, 228, 238, 0.14);
+        border-color: rgba(231, 228, 238, 0.72);
       }
 
       .ov-media-col {
@@ -515,7 +526,7 @@
         .overlay {
           grid-template-columns: 1fr;
           align-content: start;
-          padding: 68px 20px 44px;
+          padding: 140px 20px 44px;
           gap: 24px;
         }
         .ov-img-box {
@@ -598,7 +609,7 @@
 
     <!-- Detail Overlay -->
     <section class="overlay" id="overlay" aria-hidden="true">
-      <button type="button" class="ov-close ui-sm ul-link" id="ovClose">CLOSE</button>
+      <button type="button" class="ov-close ui-sm" id="ovClose">&times; CLOSE</button>
       <div class="ov-media-col">
         <div class="ov-img-box">
           <img id="ovImg" src="" alt="" />
@@ -1356,6 +1367,9 @@
           playBlip(330, 0.05);
         }
         document.getElementById('ovClose').addEventListener('click', closeOverlay);
+        overlayEl.addEventListener('click', (e) => {
+          if (e.target === overlayEl) closeOverlay();
+        });
 
         // ─── Picking, Wheel, Pointer Drag, Keyboard ───
         function pickCard(mx, my) {
