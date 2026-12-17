@@ -1,0 +1,334 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Great Vibes', cursive;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  :root {
+    /* "The Digital Engineering Studio" — Restrained Champagne-Gold & Obsidian (Default) */
+    --bg-primary: #080808;
+    --bg-secondary: #0f0d0c;
+    --surface-base: #13110f;
+    --surface-elevated: #171412;
+    --surface-glass: rgba(14, 12, 11, 0.84);
+    --surface-glass-heavy: rgba(8, 8, 8, 0.94);
+
+    --border-subtle: rgba(200, 169, 106, 0.14);
+    --border-medium: rgba(200, 169, 106, 0.28);
+    --border-active: rgba(232, 215, 183, 0.58);
+
+    --text-primary: #F3EFE7;
+    --text-secondary: #C5BDB2;
+    --text-muted: #A69C90;
+
+    /* Restrained Champagne-Gold Accents */
+    --accent-violet: #C8A96A;
+    --accent-violet-light: #E8D7B7;
+    --accent-violet-glow: rgba(200, 169, 106, 0.18);
+
+    --accent-cyan: #C8A96A;
+    --accent-cyan-light: #E8D7B7;
+    --accent-cyan-glow: rgba(232, 215, 183, 0.14);
+
+    --status-available: #10b981;
+    --status-glow: rgba(16, 185, 129, 0.28);
+
+    --grid-line: rgba(200, 169, 106, 0.032);
+    --ambient-light-1: rgba(200, 169, 106, 0.09);
+    --ambient-light-2: rgba(232, 215, 183, 0.055);
+
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-script: 'Great Vibes', cursive;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  [data-theme='light'] {
+    /* Warm Editorial Ivory, Espresso Ink & Burnished Champagne Gold */
+    --bg-primary: #FAF7F2;
+    --bg-secondary: #F2ECE3;
+    --surface-base: #FFFFFF;
+    --surface-elevated: #F7F2EA;
+    --surface-glass: rgba(255, 255, 255, 0.88);
+    --surface-glass-heavy: rgba(255, 255, 255, 0.96);
+
+    --border-subtle: rgba(23, 20, 18, 0.1);
+    --border-medium: rgba(143, 113, 56, 0.28);
+    --border-active: rgba(143, 113, 56, 0.6);
+
+    --text-primary: #171412;
+    --text-secondary: #4D463E;
+    --text-muted: #766D63;
+
+    --accent-violet: #8F7138;
+    --accent-violet-light: #6E5424;
+    --accent-violet-glow: rgba(143, 113, 56, 0.16);
+
+    --accent-cyan: #8F7138;
+    --accent-cyan-light: #6E5424;
+    --accent-cyan-glow: rgba(143, 113, 56, 0.13);
+
+    --status-available: #059669;
+    --status-glow: rgba(5, 150, 105, 0.2);
+
+    --grid-line: rgba(143, 113, 56, 0.055);
+    --ambient-light-1: rgba(200, 169, 106, 0.18);
+    --ambient-light-2: rgba(143, 113, 56, 0.12);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body {
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.font-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  line-height: 1.3;
+  padding-inline: 0.18em;
+  padding-block: 0.12em;
+}
+
+.font-inter {
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-pixel {
+  font-family: 'basis33', monospace;
+}
+
+/* Architectural Studio Surfaces */
+.glass-panel {
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.3s ease;
+}
+
+.glass-panel-elevated {
+  background: var(--surface-glass-heavy);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-medium);
+  box-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.45);
+}
+
+.glass-panel:hover {
+  border-color: var(--border-active);
+  box-shadow: 0 0 28px -4px var(--accent-violet-glow), inset 0 0 18px rgba(200, 169, 106, 0.08);
+}
+
+/* Restrained Champagne-Gold Gradient */
+.text-gradient-violet-cyan {
+  background: linear-gradient(125deg, #E8D7B7 0%, #C8A96A 52%, #9A7D43 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+[data-theme='light'] .text-gradient-violet-cyan {
+  background: linear-gradient(125deg, #8F7138 0%, #6E5424 55%, #4A3714 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Precision Architectural Grid with Radial Spotlight Mask */
+.bg-tech-grid {
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, black 35%, transparent 100%);
+}
+
+/* Subtle Film Grain Texture */
+.bg-studio-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Accessibility Focus Rings */
+:focus-visible {
+  outline: 2px solid var(--accent-violet);
+  outline-offset: 3px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-elevated);
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-medium);
+}
+
+/* Reduced Motion Override */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Signature Champagne-Gold Shimmer & Kinetic Marquee */
+@keyframes gold-shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.gold-shimmer-text {
+  background: linear-gradient(
+    115deg,
+    #C8A96A 0%,
+    #E8D7B7 28%,
+    #F3EFE7 48%,
+    #C8A96A 70%,
+    #9A7D43 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gold-shimmer 11s linear infinite;
+}
+
+[data-theme='light'] .gold-shimmer-text {
+  background: linear-gradient(
+    115deg,
+    #5C451C 0%,
+    #8F7138 28%,
+    #B08E4A 48%,
+    #705626 72%,
+    #423010 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gold-shimmer 11s linear infinite;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 48s linear infinite;
+}
+
+.group:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+.btn-shimmer-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer-sweep::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(243, 239, 231, 0.38) 50%,
+    transparent 80%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-shimmer-sweep:hover::after {
+  left: 160%;
+}
+
+/* Continuous Champagne-Gold Shimmer Card Sheen */
+@keyframes gold-card-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  45%,
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.gold-shimmer-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-shimmer-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(232, 215, 183, 0.06),
+    rgba(200, 169, 106, 0.12),
+    transparent
+  );
+  animation: gold-card-sheen 7.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Hide Native Cursor when Luxury Gold Cursor is Active */
+@media (pointer: fine) {
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: none !important;
+  }
+}

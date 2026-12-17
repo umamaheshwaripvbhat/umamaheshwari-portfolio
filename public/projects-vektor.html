@@ -1,0 +1,1597 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>UMAMAHESHWARI — Projects Lab</title>
+    <meta
+      name="description"
+      content="Umamaheshwari PV Bhat — WebGL curved-gallery projects hub with glass-slab RGB refraction and interactive project showcases."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+      :root {
+        --txt: #e7e4ee;
+        --mute: rgba(231, 228, 238, 0.56);
+        --base: #0f0e14;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        background: var(--base);
+        color: var(--txt);
+        font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+        font-weight: 400;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        padding: 0;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      /* Fullscreen WebGL Canvas */
+      #gl {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        z-index: 1;
+        touch-action: none;
+      }
+      #gl.is-pointer {
+        cursor: pointer;
+      }
+      #gl.is-dragging {
+        cursor: grabbing;
+      }
+
+      /* Small UI Text & Signature Underline Hover */
+      .ui-sm {
+        font-size: max(9px, 0.74vw);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        line-height: 1.2;
+      }
+
+      .ul-link {
+        position: relative;
+        display: inline-block;
+        padding-bottom: 2px;
+      }
+      .ul-link::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        background: var(--txt);
+        transform: scaleX(0);
+        transform-origin: right center;
+        transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .ul-link:hover::after,
+      .ul-link.is-active::after {
+        transform: scaleX(1);
+        transform-origin: left center;
+      }
+
+      /* Existing top nav items removed — unified GlobalTopNav renders in parent App */
+      .nav-home,
+      .nav-lab,
+      .nav-about,
+      .nav-certs,
+      .nav-journey,
+      .nav-contact,
+      .center-logo {
+        display: none !important;
+      }
+      .nav-item {
+        position: fixed;
+        z-index: 12;
+        color: var(--txt);
+      }
+      .nav-grid {
+        left: 8.5%;
+        top: auto;
+        bottom: 2.1%;
+      }
+
+      .center-logo {
+        position: fixed;
+        left: 50%;
+        top: 0.6%;
+        transform: translateX(-50%);
+        z-index: 12;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        color: var(--txt);
+      }
+      .center-logo svg {
+        width: max(20px, 2.2vw);
+        height: auto;
+        display: block;
+      }
+      .center-logo span {
+        font-size: max(8px, 0.62vw);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      /* ─── CARD DOM LABELS LAYER ─── */
+      .labels-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .card-label {
+        position: absolute;
+        left: 0;
+        top: 0;
+        font-size: max(9px, 0.72vw);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: rgba(231, 228, 238, 0.68);
+        white-space: nowrap;
+        transform-origin: left bottom;
+        will-change: transform, opacity;
+      }
+
+      /* ─── SPINNING 3D CROSS VIDEO ─── */
+      .cross-btn {
+        position: fixed;
+        left: 50%;
+        top: 76%;
+        transform: translate(-50%, -50%);
+        width: 16vw;
+        aspect-ratio: 1912 / 1080;
+        z-index: 8;
+        mix-blend-mode: screen;
+        opacity: 0.92;
+        transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .cross-btn video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        pointer-events: none;
+      }
+
+      /* ─── GIANT SCRAMBLING TITLE & PROGRESS RULE ─── */
+      .title-readout {
+        position: fixed;
+        left: 29%;
+        top: 85.7%;
+        transform: translateY(-50%);
+        z-index: 10;
+        font-size: 4.5vw;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: pre;
+        color: var(--txt);
+        pointer-events: none;
+        transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .rule-wrap {
+        position: fixed;
+        left: 57.1%;
+        top: 89.7%;
+        width: 13.8%;
+        height: 1px;
+        background: rgba(231, 228, 238, 0.5);
+        z-index: 10;
+        pointer-events: none;
+        transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .rule-tick {
+        position: absolute;
+        top: -3px;
+        left: 0%;
+        width: 1px;
+        height: 7px;
+        background: var(--txt);
+        transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      body.is-grid .title-readout,
+      body.is-grid .rule-wrap,
+      body.is-grid .cross-btn {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* ─── FOOTER ─── */
+      .foot-item {
+        position: fixed;
+        bottom: 2.1%;
+        z-index: 12;
+        color: var(--txt);
+      }
+      .foot-sfx {
+        left: 1.1%;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .foot-sfx svg {
+        width: 13px;
+        height: 13px;
+        display: block;
+      }
+      .sfx-waves {
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+      .foot-sfx.is-on .sfx-waves {
+        opacity: 1;
+      }
+      .foot-hub {
+        left: 29.1%;
+        color: var(--mute);
+      }
+      .foot-brand {
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .foot-year {
+        left: 68.8%;
+        color: var(--mute);
+      }
+
+      /* Palette Switcher */
+      .palette-list {
+        position: fixed;
+        right: 1%;
+        bottom: 2.1%;
+        z-index: 12;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        font-size: max(8px, 0.66vw);
+        line-height: 1.18;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .palette-btn {
+        opacity: 0.6;
+        transition: opacity 0.25s ease;
+        text-align: right;
+      }
+      .palette-btn:hover {
+        opacity: 0.9;
+      }
+      .palette-btn.is-active {
+        opacity: 1;
+      }
+
+      /* ─── TOAST ─── */
+      .toast {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) scale(0.96);
+        z-index: 40;
+        padding: 12px 22px;
+        background: rgba(15, 14, 20, 0.9);
+        border: 1px solid rgba(231, 228, 238, 0.28);
+        color: var(--txt);
+        font-size: max(10px, 0.8vw);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      .toast.is-show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      /* ─── DETAIL OVERLAY (Clip-Path Wipe + 5x7 Block Reveal + Full Project Specs) ─── */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(15, 14, 20, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: grid;
+        grid-template-columns: minmax(280px, 44%) minmax(300px, 1fr);
+        align-items: center;
+        gap: clamp(24px, 4vw, 64px);
+        padding: clamp(56px, 7vh, 88px) clamp(24px, 7vw, 110px);
+        clip-path: inset(50% 0 50% 0);
+        pointer-events: none;
+        transition: clip-path 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+        overflow-y: auto;
+      }
+      .overlay.is-open {
+        clip-path: inset(0 0 0 0);
+        pointer-events: auto;
+      }
+
+      .ov-close {
+        position: fixed;
+        right: clamp(20px, 3vw, 44px);
+        top: clamp(18px, 2.6vh, 32px);
+        z-index: 32;
+        color: var(--txt);
+      }
+
+      .ov-media-col {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .ov-img-box {
+        position: relative;
+        width: min(100%, 480px);
+        max-height: 70vh;
+        aspect-ratio: 1 / 1;
+        border-radius: max(10px, 0.8vw);
+        overflow: hidden;
+        background: #0b0a0f;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      }
+      .ov-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .ov-blocks {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        grid-template-rows: repeat(7, 1fr);
+        pointer-events: none;
+      }
+      .ov-block {
+        background: #0b0b0f;
+        opacity: 1;
+        transition: opacity 0.22s ease;
+      }
+      .ov-block.is-gone {
+        opacity: 0;
+      }
+
+      .ov-info-col {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        user-select: text;
+      }
+      .ov-exp {
+        color: var(--mute);
+        font-size: max(10px, 0.8vw);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .ov-title {
+        font-size: clamp(28px, 4.2vw, 64px);
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        line-height: 1.02;
+        text-transform: uppercase;
+        color: var(--txt);
+      }
+      .ov-desc {
+        max-width: 50ch;
+        font-size: clamp(12.5px, 0.95vw, 14.5px);
+        line-height: 1.7;
+        color: rgba(231, 228, 238, 0.86);
+      }
+      .ov-highlights {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: 52ch;
+        margin-top: 2px;
+      }
+      .ov-highlights li {
+        font-size: clamp(11.5px, 0.84vw, 13px);
+        line-height: 1.55;
+        color: rgba(231, 228, 238, 0.72);
+        padding-left: 16px;
+        position: relative;
+      }
+      .ov-highlights li::before {
+        content: '→';
+        position: absolute;
+        left: 0;
+        color: var(--txt);
+      }
+      .ov-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .ov-tag {
+        padding: 5px 11px;
+        border: 1px solid rgba(231, 228, 238, 0.26);
+        border-radius: 999px;
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--txt);
+      }
+      .ov-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .ov-cta {
+        padding: 10px 18px;
+        border: 1px solid rgba(231, 228, 238, 0.45);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--txt);
+        transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      }
+      .ov-cta:hover {
+        background: var(--txt);
+        color: #0f0e14;
+        border-color: var(--txt);
+      }
+      .ov-cta.is-primary {
+        background: var(--txt);
+        color: #0f0e14;
+        border-color: var(--txt);
+        font-weight: 500;
+      }
+      .ov-cta.is-primary:hover {
+        background: #ffffff;
+      }
+
+      /* ─── RESPONSIVE (<760px) ─── */
+      @media (max-width: 759px) {
+        .nav-home,
+        .nav-lab,
+        .nav-certs,
+        .nav-journey,
+        .nav-contact,
+        .foot-hub,
+        .foot-year {
+          display: none;
+        }
+        .nav-grid {
+          left: 16%;
+          top: auto;
+          bottom: 2.1%;
+        }
+        .title-readout {
+          left: 6%;
+          top: 82%;
+          font-size: 10vw;
+        }
+        .rule-wrap {
+          left: 6%;
+          top: 89%;
+          width: 50%;
+        }
+        .cross-btn {
+          width: 46vw;
+          top: 70%;
+        }
+        .overlay {
+          grid-template-columns: 1fr;
+          align-content: start;
+          padding: 68px 20px 44px;
+          gap: 24px;
+        }
+        .ov-img-box {
+          width: min(100%, 320px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Fullscreen WebGL Canvas -->
+    <canvas id="gl"></canvas>
+
+    <!-- Floating Tilted Card Labels -->
+    <div class="labels-layer" id="labelsLayer" aria-hidden="true"></div>
+
+    <!-- Top Staggered Navigation -->
+    <button type="button" class="nav-item nav-home ui-sm ul-link" data-nav-page="home">HOME</button>
+    <button type="button" class="nav-item nav-lab ui-sm ul-link" id="btnLabExp">PRJ.04</button>
+    <button type="button" class="nav-item nav-grid ui-sm ul-link" id="btnListGrid">LIST/GRID</button>
+
+    <button type="button" class="center-logo" data-nav-page="home" title="Back to Home">
+      <svg viewBox="0 0 40 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <line x1="20" y1="3" x2="20" y2="33" stroke="#e7e4ee" stroke-width="1.6" />
+        <line x1="8" y1="12" x2="32" y2="12" stroke="#e7e4ee" stroke-width="1.6" />
+        <circle cx="20" cy="22" r="7" stroke="#e7e4ee" stroke-width="1.6" />
+        <circle cx="20" cy="22" r="2.4" fill="#e7e4ee" />
+        <line x1="5" y1="22" x2="10" y2="22" stroke="#e7e4ee" stroke-width="1.6" />
+        <line x1="30" y1="22" x2="35" y2="22" stroke="#e7e4ee" stroke-width="1.6" />
+        <line x1="20" y1="33" x2="12" y2="43" stroke="#e7e4ee" stroke-width="1.6" />
+        <line x1="20" y1="33" x2="28" y2="43" stroke="#e7e4ee" stroke-width="1.6" />
+      </svg>
+      <span>UPB</span>
+    </button>
+
+    <button type="button" class="nav-item nav-about ui-sm ul-link" data-nav-page="about">ABOUT</button>
+    <button type="button" class="nav-item nav-certs ui-sm ul-link" data-nav-page="certificates">CERTIFICATES</button>
+    <button type="button" class="nav-item nav-journey ui-sm ul-link" data-nav-page="journey">JOURNEY</button>
+    <button type="button" class="nav-item nav-contact ui-sm ul-link" data-nav-page="contact">LET'S TALK</button>
+
+    <!-- Spinning 3D Cross Video -->
+    <button type="button" class="cross-btn" id="crossBtn" aria-label="Jump ahead in projects strip">
+      <video
+        id="crossVideo"
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261119_115952_fb332608-6f05-451c-9416-bbba87baffce.mp4"
+        autoplay
+        muted
+        loop
+        playsinline
+        crossorigin="anonymous"
+      ></video>
+    </button>
+
+    <!-- Giant Scrambling Monospace Title & Rule -->
+    <div class="title-readout" id="titleReadout">RESUMETRIC</div>
+    <div class="rule-wrap" aria-hidden="true"><div class="rule-tick" id="ruleTick"></div></div>
+
+    <!-- Footer -->
+    <button type="button" class="foot-item foot-sfx ui-sm" id="btnSfx">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M2 6h3l4-3v10l-4-3H2z" />
+        <path class="sfx-waves" d="M11.5 5.2a3.5 3.5 0 0 1 0 5.6M13.6 3.5a6 6 0 0 1 0 9" />
+      </svg>
+      <span>SFX</span>
+    </button>
+    <div class="foot-item foot-hub ui-sm">PROJECTS HUB</div>
+    <div class="foot-item foot-brand ui-sm">UMAMAHESHWARI</div>
+    <div class="foot-item foot-year ui-sm">&copy;2026</div>
+
+    <!-- Palette Switcher -->
+    <div class="palette-list" id="paletteList">
+      <button type="button" class="palette-btn" data-pal="BLACK">BLACK</button>
+      <button type="button" class="palette-btn" data-pal="RED">RED</button>
+      <button type="button" class="palette-btn is-active" data-pal="GREEN">&#9642; GREEN</button>
+      <button type="button" class="palette-btn" data-pal="YELLOW">YELLOW</button>
+      <button type="button" class="palette-btn" data-pal="BLUE">BLUE</button>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Detail Overlay -->
+    <section class="overlay" id="overlay" aria-hidden="true">
+      <button type="button" class="ov-close ui-sm ul-link" id="ovClose">CLOSE</button>
+      <div class="ov-media-col">
+        <div class="ov-img-box">
+          <img id="ovImg" src="" alt="" />
+          <div class="ov-blocks" id="ovBlocks"></div>
+        </div>
+      </div>
+      <div class="ov-info-col">
+        <div class="ov-exp" id="ovExp">PROJECT 01 · AI CAREER INTELLIGENCE</div>
+        <h2 class="ov-title" id="ovTitle">RESUMETRIC</h2>
+        <p class="ov-desc" id="ovDesc"></p>
+        <ul class="ov-highlights" id="ovHighlights"></ul>
+        <div class="ov-tags" id="ovTags"></div>
+        <div class="ov-actions">
+          <a class="ov-cta is-primary" id="ovLiveBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none">OPEN LIVE WEBSITE &nearr;</a>
+          <a class="ov-cta" id="ovGitBtn" href="https://github.com/umamaheshwaripvbhat" target="_blank" rel="noopener noreferrer">GITHUB PROFILE &nearr;</a>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (() => {
+        // Parent Portfolio Navigation Bridge
+        document.querySelectorAll('[data-nav-page]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'portfolio:navigate', page: btn.dataset.navPage }, '*');
+            }
+          });
+        });
+
+        // ─── 4 Real Projects Mapped to Her 4 Custom Uploaded Visuals ───
+        const PROJECTS = [
+          {
+            id: 'resumetric',
+            code: 'PRJ 01 · RESUMETRIC',
+            label: 'RESUMETRIC',
+            subtitle: 'AI RESUME & INTERVIEW PLATFORM',
+            image: '/project-cards/resumetric.jpg',
+            coords: '19.0760° N · 72.8777° E',
+            accent: '#8a7cff',
+            badge: 'AI / LLM · RAG',
+            githubUrl: 'https://github.com/umamaheshwaripvbhat/Resumetric',
+            description:
+              'End-to-end AI career readiness suite that parses résumés via OCR, evaluates ATS compatibility against target job descriptions, surfaces concrete skill gaps, and runs structured mock interviews.',
+            highlights: [
+              'Automated document ingestion & OCR pipeline extracting structured experience and skills.',
+              'RAG-backed ATS compatibility scoring (92%+ match insight) with actionable keyword recommendations.',
+              'Interactive mock interview workflow generating role-specific technical questions and rubrics.',
+              'FastAPI + SQLite backend paired with a responsive React analytics frontend.',
+            ],
+            tech: ['React', 'TypeScript', 'FastAPI', 'SQLite', 'LLM / RAG', 'OCR'],
+          },
+          {
+            id: 'mealmatrix',
+            code: 'PRJ 02 · MEALMATRIX',
+            label: 'MEALMATRIX',
+            subtitle: 'SMART MEAL PLANNER · LIVE ON VERCEL',
+            image: '/project-cards/mealmatrix.jpg',
+            coords: '12.9716° N · 77.5946° E',
+            accent: '#ff6ba8',
+            badge: 'LIVE · VERCEL',
+            liveUrl: 'https://meal-matrix-omega.vercel.app/',
+            githubUrl: 'https://github.com/umamaheshwaripvbhat/MealMatrix',
+            description:
+              'Live smart-kitchen web application turning whatever ingredients you already have on hand into structured recipes, balanced daily meal plans, and organized grocery lists—cutting waste and simplifying daily cooking.',
+            highlights: [
+              'Ingredient-first recipe discovery engine matching pantry items to practical, cookable meals.',
+              'Intelligent weekly meal planning workflow with dietary and prep-time filtering.',
+              'Automated grocery list organization grouped cleanly to streamline shopping.',
+              'Deployed and accessible live on Vercel with fast responsive UI across desktop and mobile.',
+            ],
+            tech: ['React', 'TypeScript', 'Recipe Engine', 'Meal Planning', 'Vercel'],
+          },
+          {
+            id: 'medfind',
+            code: 'PRJ 03 · MEDFIND',
+            label: 'MEDFIND',
+            subtitle: 'MEDICINE DISCOVERY MOBILE APP',
+            image: '/project-cards/medfind.jpg',
+            coords: '12.9716° N · 77.5946° E',
+            accent: '#58b8ff',
+            badge: 'HEALTHTECH · MOBILE',
+            githubUrl: 'https://github.com/umamaheshwaripvbhat/MedFind',
+            description:
+              'Location-aware medicine availability platform connecting patients directly to verified nearby pharmacies and healthcare facilities with freshness-aware stock confidence updates.',
+            highlights: [
+              'Interactive OpenStreetMap pharmacy and clinic discovery ranked by real proximity.',
+              'Freshness-aware medicine stock reporting with timestamped availability confidence scoring.',
+              'Multilingual accessibility and AI-assisted symptom-to-medicine query support.',
+              'Cross-platform mobile architecture engineered in React Native and Expo.',
+            ],
+            tech: ['React Native', 'Expo', 'OpenStreetMap', 'Geolocation', 'AI-Assisted'],
+          },
+          {
+            id: 'vihaara',
+            code: 'PRJ 04 · VIHAARA',
+            label: 'VIHAARA',
+            subtitle: 'TRAVEL & ACTIVITY DISCOVERY',
+            image: '/project-cards/vihaara.jpg',
+            coords: '28.6139° N · 77.2090° E',
+            accent: '#3de8b0',
+            badge: 'TRAVEL TECH · GEO',
+            githubUrl: 'https://github.com/umamaheshwaripvbhat/Vihaara',
+            description:
+              'Spatial travel discovery experience generating personalized micro-itineraries tailored strictly to a traveler’s exact available hours—balancing transit overhead, clustering, and mood preferences.',
+            highlights: [
+              'Time-window constraint engine crafting realistic 2-hour, half-day, and full-day itineraries.',
+              'Location-aware clustering minimizing transit time while maximizing meaningful stops.',
+              'Preference-driven discovery balancing heritage landmarks, cafés, culture, and hidden gems.',
+              'Tactile spatial UI crafted for effortless on-the-go exploration.',
+            ],
+            tech: ['Travel Tech', 'Location UI', 'Route Optimization', 'Experience Design'],
+          },
+        ];
+
+        // ─── WebAudio Retro Square-Wave SFX ───
+        let sfxOn = false;
+        let audioCtx = null;
+        function playBlip(freq, dur = 0.055) {
+          if (!sfxOn) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+          } catch (_) {}
+        }
+
+        const btnSfx = document.getElementById('btnSfx');
+        btnSfx.addEventListener('click', () => {
+          sfxOn = !sfxOn;
+          btnSfx.classList.toggle('is-on', sfxOn);
+          if (sfxOn) playBlip(660, 0.07);
+        });
+
+        // ─── Toast Helper ───
+        const toastEl = document.getElementById('toast');
+        let toastTimer = null;
+        function showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add('is-show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 1800);
+        }
+        document.getElementById('btnLabExp').addEventListener('click', () => {
+          showToast('PRJ.04 — 4 FEATURED ENGINEERING PROJECTS');
+        });
+
+        // ─── Palette Switcher ───
+        const PALETTES = {
+          BLACK: [0.055, 0.055, 0.065],
+          RED: [0.085, 0.05, 0.06],
+          GREEN: [0.059, 0.055, 0.078],
+          YELLOW: [0.08, 0.075, 0.05],
+          BLUE: [0.05, 0.06, 0.09],
+        };
+        const targetBase = new THREE.Vector3(...PALETTES.GREEN);
+        const curBase = new THREE.Vector3(...PALETTES.GREEN);
+
+        document.querySelectorAll('.palette-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.pal;
+            targetBase.set(...PALETTES[key]);
+            document.querySelectorAll('.palette-btn').forEach((b) => {
+              const k = b.dataset.pal;
+              const active = k === key;
+              b.classList.toggle('is-active', active);
+              b.textContent = active ? `▪ ${k}` : k;
+            });
+            playBlip(660, 0.045);
+          });
+        });
+
+        // ─── Poster Compositor (Preserves Full 1:1 Uploaded Art + Portrait VEKTOR Card Frame) ───
+        function composePosterTexture(proj, img) {
+          const cw = 768;
+          const ch = 1120;
+          const c = document.createElement('canvas');
+          c.width = cw;
+          c.height = ch;
+          const ctx = c.getContext('2d');
+
+          // Deep matching dark base
+          ctx.fillStyle = '#050508';
+          ctx.fillRect(0, 0, cw, ch);
+
+          // Subtle top & bottom ambient tint matched to project accent
+          const amb = ctx.createRadialGradient(cw * 0.5, ch * 0.48, 60, cw * 0.5, ch * 0.48, ch * 0.55);
+          amb.addColorStop(0, `${proj.accent}24`);
+          amb.addColorStop(1, 'rgba(5,5,8,0)');
+          ctx.fillStyle = amb;
+          ctx.fillRect(0, 0, cw, ch);
+
+          // Top editorial telemetry strip
+          ctx.fillStyle = 'rgba(231, 228, 238, 0.52)';
+          ctx.font = '500 21px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(proj.code, 34, 58);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = proj.accent;
+          ctx.fillText(proj.badge, cw - 34, 58);
+
+          ctx.fillStyle = 'rgba(231, 228, 238, 0.14)';
+          ctx.fillRect(34, 78, cw - 68, 1.5);
+
+          // Full 1:1 uploaded project visual — uncropped & unstretched!
+          const artMargin = 22;
+          const artSize = cw - artMargin * 2;
+          const artY = 128;
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(artMargin, artY, artSize, artSize, 32);
+          ctx.clip();
+          ctx.drawImage(img, artMargin, artY, artSize, artSize);
+          ctx.restore();
+
+          // Subtle crisp glass outline around the visual
+          ctx.strokeStyle = 'rgba(231, 228, 238, 0.16)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(artMargin, artY, artSize, artSize, 32);
+          ctx.stroke();
+
+          // Bottom editorial metadata strip
+          const botY = artY + artSize + 52;
+          ctx.fillStyle = 'rgba(231, 228, 238, 0.14)';
+          ctx.fillRect(34, botY - 26, cw - 68, 1.5);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#e7e4ee';
+          ctx.font = '500 28px "JetBrains Mono", monospace';
+          ctx.fillText(proj.label, 34, botY + 14);
+
+          ctx.fillStyle = 'rgba(231, 228, 238, 0.58)';
+          ctx.font = '400 18px "JetBrains Mono", monospace';
+          ctx.fillText(proj.tech.slice(0, 3).join(' · ').toUpperCase(), 34, botY + 52);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = proj.liveUrl ? '#ff7ab8' : 'rgba(231, 228, 238, 0.72)';
+          ctx.font = '500 19px "JetBrains Mono", monospace';
+          ctx.fillText(proj.liveUrl ? 'LIVE SITE ↗' : 'INSPECT →', cw - 34, botY + 14);
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.generateMipmaps = false;
+          tex.needsUpdate = true;
+          return tex;
+        }
+
+        // ─── Three.js r128 Renderer, RenderTarget & Scenes ───
+        const canvas = document.getElementById('gl');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+        let W = window.innerWidth;
+        let H = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(W, H, false);
+
+        const rt = new THREE.WebGLRenderTarget(Math.max(1, Math.floor(W * dpr)), Math.max(1, Math.floor(H * dpr)), {
+          minFilter: THREE.LinearFilter,
+          magFilter: THREE.LinearFilter,
+          format: THREE.RGBAFormat,
+        });
+
+        // Scene 1: Background + Curved Card Strip (Orthographic in CSS pixels)
+        const scene = new THREE.Scene();
+        const cam = new THREE.OrthographicCamera(0, W, H, 0, -100, 100);
+
+        // Background Quad inside Scene 1
+        const bgMat = new THREE.ShaderMaterial({
+          depthWrite: false,
+          depthTest: false,
+          uniforms: {
+            uBase: { value: curBase.clone() },
+            uRes: { value: new THREE.Vector2(W, H) },
+            uTime: { value: 0 },
+          },
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
+            }
+          `,
+          fragmentShader: `
+            precision highp float;
+            varying vec2 vUv;
+            uniform vec3 uBase;
+            uniform vec2 uRes;
+            uniform float uTime;
+            float hash(vec2 p) {
+              p = fract(p * vec2(123.34, 456.21));
+              p += dot(p, p + 45.32);
+              return fract(p.x * p.y);
+            }
+            void main() {
+              float dist = length((vUv - 0.5) * vec2(uRes.x / max(1.0, uRes.y), 1.0));
+              vec3 col = uBase * (1.0 + 0.25 * clamp(1.0 - dist, 0.0, 1.0));
+              col += (hash(gl_FragCoord.xy + fract(uTime) * 19.0) - 0.5) * 0.012;
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `,
+        });
+        const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bgMat);
+        bgQuad.frustumCulled = false;
+        bgQuad.renderOrder = -10;
+        scene.add(bgQuad);
+
+        // ─── Card Strip Meshes (5 copies x 4 projects = 20 seamless wrapped cards) ───
+        const COPIES = 5;
+        const N_PROJ = PROJECTS.length;
+        const TOTAL = COPIES * N_PROJ;
+        const CARD_W_FRAC = 0.174;
+        const GAP_FRAC = 0.0046;
+        const PITCH = CARD_W_FRAC + GAP_FRAC; // 0.1786 W
+        const SPAN = TOTAL * PITCH;
+
+        const cardVert = `
+          uniform float uX;
+          uniform vec2 uRes;
+          uniform float uS;
+          uniform float uGrid;
+          uniform vec4 uGR; // cx, cy (top-down), w, h in CSS px
+          uniform float uMobile;
+          varying vec2 vUv;
+
+          void main() {
+            vUv = uv;
+            float W = uRes.x;
+            float H = uRes.y;
+            float cw = W * ${CARD_W_FRAC.toFixed(4)};
+            float sx = (0.5 + uX) * W + (uv.x - 0.5) * cw * uS;
+            float dxn = (sx - W * 0.5) / W;
+
+            float topBase = mix(0.217, 0.26, uMobile);
+            float botBase = mix(0.659, 0.60, uMobile);
+            float distMul = mix(1.0, 1.6, uMobile);
+
+            float topY = H * (topBase - 0.03 * smoothstep(0.30, 0.45, abs(dxn) * distMul));
+            float botY = H * (botBase - 0.135 * smoothstep(0.12, 0.39, abs(uX) * distMul));
+
+            float midY = 0.5 * (topY + botY);
+            float hSpan = (botY - topY) * uS;
+            float stripY = midY + (0.5 - uv.y) * hSpan; // uv.y=1 is topY, uv.y=0 is botY
+
+            float gridX = uGR.x + (uv.x - 0.5) * uGR.z * uS;
+            float gridY = uGR.y + (0.5 - uv.y) * uGR.w * uS;
+
+            float fx = mix(sx, gridX, uGrid);
+            float fy = mix(stripY, gridY, uGrid);
+
+            // Convert CSS top-down coords to Orthographic camera (y up)
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(fx, H - fy, 0.0, 1.0);
+          }
+        `;
+
+        const cardFrag = `
+          precision highp float;
+          varying vec2 vUv;
+          uniform sampler2D uTex;
+          uniform float uLoaded;
+          uniform vec2 uSize;
+          uniform float uRev;
+          uniform float uSeed;
+          uniform float uHover;
+          uniform float uAlpha;
+
+          float hash21(vec2 p) {
+            p = fract(p * vec2(234.34, 435.345));
+            p += dot(p, p + 34.23);
+            return fract(p.x * p.y);
+          }
+
+          void main() {
+            if (uAlpha < 0.01) discard;
+            // Rounded rectangle SDF in CSS pixels (radius = 4.8% card width)
+            vec2 p = (vUv - 0.5) * uSize;
+            float r = uSize.x * 0.048;
+            vec2 q = abs(p) - (uSize * 0.5 - vec2(r));
+            float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+            float cornerA = 1.0 - smoothstep(-0.8, 0.8, d);
+            if (cornerA < 0.005) discard;
+
+            vec3 imgCol = uLoaded > 0.5 ? texture2D(uTex, vUv).rgb : vec3(0.05);
+
+            // 5x7 Block-Reveal Glitch
+            vec2 grid = vec2(5.0, 7.0);
+            vec2 cell = floor(vUv * grid);
+            float thresh = hash21(cell + vec2(uSeed, uSeed * 1.73)) * 0.92 + 0.04;
+            vec3 col = imgCol;
+
+            if (thresh > uRev) {
+              col = vec3(0.043, 0.043, 0.058);
+            } else if (uRev - thresh < 0.12 && uLoaded > 0.5) {
+              vec2 cUv = (cell + 0.5) / grid;
+              vec3 pix = texture2D(uTex, cUv).rgb * 0.8;
+              col = mix(imgCol, pix, 0.85);
+            }
+
+            col *= 1.0 + 0.08 * uHover;
+            gl_FragColor = vec4(col, cornerA * uAlpha);
+          }
+        `;
+
+        const cardGeo = new THREE.PlaneGeometry(1, 1, 48, 1);
+        const labelsLayer = document.getElementById('labelsLayer');
+        const cards = [];
+
+        for (let i = 0; i < TOTAL; i++) {
+          const pIdx = i % N_PROJ;
+          const proj = PROJECTS[pIdx];
+          const mat = new THREE.ShaderMaterial({
+            transparent: true,
+            depthTest: false,
+            depthWrite: false,
+            uniforms: {
+              uX: { value: 0 },
+              uRes: { value: new THREE.Vector2(W, H) },
+              uS: { value: 1 },
+              uGrid: { value: 0 },
+              uGR: { value: new THREE.Vector4(W * 0.5, H * 0.5, 100, 140) },
+              uMobile: { value: W < 760 ? 1 : 0 },
+              uTex: { value: null },
+              uLoaded: { value: 0 },
+              uSize: { value: new THREE.Vector2(200, 300) },
+              uRev: { value: 0 },
+              uSeed: { value: (i + 1) * 13.37 },
+              uHover: { value: 0 },
+              uAlpha: { value: 1 },
+            },
+            vertexShader: cardVert,
+            fragmentShader: cardFrag,
+          });
+          const mesh = new THREE.Mesh(cardGeo, mat);
+          mesh.frustumCulled = false;
+          scene.add(mesh);
+
+          const labelEl = document.createElement('div');
+          labelEl.className = 'card-label';
+          labelEl.textContent = proj.label;
+          labelsLayer.appendChild(labelEl);
+
+          cards.push({
+            i,
+            pIdx,
+            proj,
+            mesh,
+            mat,
+            labelEl,
+            isPrimaryGrid: i < N_PROJ,
+            x: 0,
+            wasVis: false,
+            revStart: -1,
+            hover: 0,
+            scale: 1,
+          });
+        }
+
+        // Load all 4 uploaded project images and compose crisp poster textures
+        PROJECTS.forEach((proj, pIdx) => {
+          const img = new Image();
+          img.onload = () => {
+            const tex = composePosterTexture(proj, img);
+            cards.forEach((c) => {
+              if (c.pIdx === pIdx) {
+                c.mat.uniforms.uTex.value = tex;
+                c.mat.uniforms.uLoaded.value = 1;
+              }
+            });
+          };
+          img.src = proj.image;
+        });
+
+        // ─── Scene 2: Full-Screen Glass-Slab Post-Process + Drifting Pastel RGB Edge Lights ───
+        const postScene = new THREE.Scene();
+        const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+        const postMat = new THREE.ShaderMaterial({
+          depthTest: false,
+          depthWrite: false,
+          uniforms: {
+            uScene: { value: rt.texture },
+            uRes: { value: new THREE.Vector2(W * dpr, H * dpr) },
+            uTime: { value: 0 },
+          },
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
+            }
+          `,
+          fragmentShader: `
+            precision highp float;
+            varying vec2 vUv;
+            uniform sampler2D uScene;
+            uniform vec2 uRes;
+            uniform float uTime;
+
+            float sdViewport(vec2 px, vec2 res, float rad) {
+              vec2 p = px - res * 0.5;
+              vec2 b = res * 0.5 - vec2(rad);
+              vec2 q = abs(p) - b;
+              return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
+            }
+
+            void main() {
+              vec2 px = vUv * uRes;
+              float m = min(uRes.x, uRes.y);
+              float rad = 0.22 * m;
+
+              // Distance INSIDE the rounded-rect edge (positive inside)
+              float d = -sdViewport(px, uRes, rad);
+              float rim = 0.17 * m * (1.0 + 0.30 * smoothstep(0.25, 0.0, vUv.y));
+              float t = clamp(1.0 - d / max(1.0, rim), 0.0, 1.0);
+
+              // Outward normal via SDF finite differences
+              float eps = 2.0;
+              float dx = sdViewport(px + vec2(eps, 0.0), uRes, rad) - sdViewport(px - vec2(eps, 0.0), uRes, rad);
+              float dy = sdViewport(px + vec2(0.0, eps), uRes, rad) - sdViewport(px - vec2(0.0, eps), uRes, rad);
+              vec2 n = normalize(vec2(dx, dy) + vec2(1e-5));
+              vec2 tang = vec2(-n.y, n.x);
+
+              // Inward glass refraction + RGB chromatic dispersion + 5 tangent taps
+              float baseShift = t * t * rim * 0.46;
+              float spread = t * t * t * 0.003 * m;
+
+              vec3 col = vec3(0.0);
+              for (int k = -2; k <= 2; k++) {
+                vec2 tOff = tang * float(k) * spread;
+                vec2 uvR = clamp((px - n * (baseShift * 1.06) + tOff) / uRes, 0.001, 0.999);
+                vec2 uvG = clamp((px - n * (baseShift * 1.00) + tOff) / uRes, 0.001, 0.999);
+                vec2 uvB = clamp((px - n * (baseShift * 0.94) + tOff) / uRes, 0.001, 0.999);
+                col.r += texture2D(uScene, uvR).r;
+                col.g += texture2D(uScene, uvG).g;
+                col.b += texture2D(uScene, uvB).b;
+              }
+              col *= 0.2;
+
+              // Three independent drifting RGB edge light patches
+              float ang = atan((px.y - uRes.y * 0.5) / uRes.y, (px.x - uRes.x * 0.5) / uRes.x);
+              float T = uTime;
+              float lr = 0.5 + 0.5 * (0.62 * sin(2.0 * ang + 0.55 * T) + 0.38 * sin(3.0 * ang - 0.41 * T + 1.7));
+              float lg = 0.5 + 0.5 * (0.62 * sin(2.0 * ang - 0.47 * T + 2.3) + 0.38 * sin(ang - 0.33 * T + 4.1));
+              float lb = 0.5 + 0.5 * (0.62 * sin(ang + 0.38 * T + 4.6) + 0.38 * sin(3.0 * ang + 0.52 * T + 0.9));
+
+              float R = smoothstep(0.32, 0.90, lr);
+              float G = smoothstep(0.32, 0.90, lg) * (1.0 - 0.65 * R);
+              float B = smoothstep(0.32, 0.90, lb);
+
+              float xEdge = min(px.x, uRes.x - px.x);
+              float bottom = px.y;
+              float top = uRes.y - px.y;
+              float k = clamp(min(xEdge / (0.12 * uRes.x), min(bottom / (0.19 * uRes.y), top / (0.09 * uRes.y))), 0.0, 1.0);
+              float mask = pow(1.0 - k, 1.7);
+
+              vec3 light = vec3(R, G, B) + vec3(0.16, 0.15, 0.34);
+              float luma = dot(light, vec3(0.299, 0.587, 0.114));
+              light = mix(light, vec3(luma), 0.12);
+
+              col += light * mask * 0.34;
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `,
+        });
+        postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), postMat));
+
+        // ─── CPU Mirror of Vertex Maths (for Tilted Labels & Exact Picking) ───
+        function clamp(v, a, b) {
+          return Math.max(a, Math.min(b, v));
+        }
+        function smoothstep(e0, e1, x) {
+          const t = clamp((x - e0) / (e1 - e0), 0, 1);
+          return t * t * (3 - 2 * t);
+        }
+        function wrapVal(v, span) {
+          let r = ((v % span) + span) % span;
+          if (r > span * 0.5) r -= span;
+          return r;
+        }
+
+        function getGridRect(pIdx) {
+          const mobile = W < 760;
+          if (!mobile) {
+            // Centred 4x1 showcase grid for her 4 real projects
+            const gw = W * 0.165;
+            const gh = gw / 0.68;
+            const gap = W * 0.022;
+            const totalW = N_PROJ * gw + (N_PROJ - 1) * gap;
+            const startX = (W - totalW) * 0.5 + gw * 0.5;
+            return { cx: startX + pIdx * (gw + gap), cy: H * 0.5, w: gw, h: gh };
+          } else {
+            // 2x2 grid on mobile
+            const gw = W * 0.38;
+            const gh = Math.min(gw / 0.68, H * 0.34);
+            const gapX = W * 0.05;
+            const gapY = H * 0.04;
+            const col = pIdx % 2;
+            const row = Math.floor(pIdx / 2);
+            const startX = W * 0.5 + (col === 0 ? -(gw + gapX) * 0.5 : (gw + gapX) * 0.5);
+            const startY = H * 0.48 + (row === 0 ? -(gh + gapY) * 0.5 : (gh + gapY) * 0.5);
+            return { cx: startX, cy: startY, w: gw, h: gh };
+          }
+        }
+
+        function cardPt(card, u, v, gridProg) {
+          const mobile = W < 760;
+          const cw = W * CARD_W_FRAC;
+          const sx = (0.5 + card.x) * W + (u - 0.5) * cw * card.scale;
+          const dxn = (sx - W * 0.5) / W;
+          const topBase = mobile ? 0.26 : 0.217;
+          const botBase = mobile ? 0.60 : 0.659;
+          const distMul = mobile ? 1.6 : 1.0;
+
+          const topY = H * (topBase - 0.03 * smoothstep(0.30, 0.45, Math.abs(dxn) * distMul));
+          const botY = H * (botBase - 0.135 * smoothstep(0.12, 0.39, Math.abs(card.x) * distMul));
+          const midY = 0.5 * (topY + botY);
+          const stripY = midY + (0.5 - v) * (botY - topY) * card.scale;
+
+          const gr = getGridRect(card.pIdx);
+          const gx = gr.cx + (u - 0.5) * gr.w * card.scale;
+          const gy = gr.cy + (0.5 - v) * gr.h * card.scale;
+
+          return {
+            x: sx + (gx - sx) * gridProg,
+            y: stripY + (gy - stripY) * gridProg,
+          };
+        }
+
+        // ─── Motion State (Scroll-Driven Only, Eased Inertia, No Idle Drift) ───
+        let pos = 0;
+        let target = 0;
+        let gridMode = false;
+        let gridProg = 0;
+        let centerIdx = 0;
+        let frameCount = 0;
+        const startTime = performance.now() / 1000;
+        let lastT = startTime;
+
+        const titleEl = document.getElementById('titleReadout');
+        const ruleTickEl = document.getElementById('ruleTick');
+        const crossVideo = document.getElementById('crossVideo');
+        const btnListGrid = document.getElementById('btnListGrid');
+
+        const ALPH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        function randomCode() {
+          const n1 = 2 + Math.floor(Math.random() * 2);
+          const n2 = 3 + Math.floor(Math.random() * 2);
+          let a = '', b = '';
+          for (let i = 0; i < n1; i++) a += ALPH[Math.floor(Math.random() * ALPH.length)];
+          for (let i = 0; i < n2; i++) b += ALPH[Math.floor(Math.random() * ALPH.length)];
+          return `${a} ${b}`;
+        }
+
+        // Toggle LIST/GRID
+        btnListGrid.addEventListener('click', () => {
+          gridMode = !gridMode;
+          document.body.classList.toggle('is-grid', gridMode);
+          btnListGrid.classList.toggle('is-active', gridMode);
+          const now = performance.now() / 1000;
+          cards.forEach((c) => {
+            c.revStart = now + Math.random() * 0.14;
+          });
+          playBlip(660, 0.05);
+        });
+
+        // Clicking Cross Jumps Ahead 2–3 Cards
+        document.getElementById('crossBtn').addEventListener('click', () => {
+          if (gridMode || overlayOpen) return;
+          const jump = 2 + Math.floor(Math.random() * 2);
+          target += jump * PITCH;
+          playBlip(220, 0.08);
+        });
+
+        // ─── Detail Overlay (Clip-Path + 5x7 Random Dark Blocks) ───
+        const overlayEl = document.getElementById('overlay');
+        const ovImg = document.getElementById('ovImg');
+        const ovBlocks = document.getElementById('ovBlocks');
+        const ovExp = document.getElementById('ovExp');
+        const ovTitle = document.getElementById('ovTitle');
+        const ovDesc = document.getElementById('ovDesc');
+        const ovHighlights = document.getElementById('ovHighlights');
+        const ovTags = document.getElementById('ovTags');
+        const ovLiveBtn = document.getElementById('ovLiveBtn');
+        const ovGitBtn = document.getElementById('ovGitBtn');
+        let overlayOpen = false;
+        let blockTimers = [];
+
+        let navAtTop = true;
+        function syncGlobalNav(visible) {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'portfolio:navVisibility', visible }, '*');
+          }
+        }
+
+        function openOverlay(proj, index) {
+          overlayOpen = true;
+          syncGlobalNav(false);
+          ovImg.src = proj.image;
+          ovImg.alt = proj.label;
+          ovExp.textContent = `PROJECT 0${index + 1} · ${proj.subtitle}`;
+          ovTitle.textContent = proj.label;
+          ovDesc.textContent = proj.description;
+          ovHighlights.innerHTML = proj.highlights.map((h) => `<li>${h}</li>`).join('');
+          ovTags.innerHTML = proj.tech.map((t) => `<span class="ov-tag">${t}</span>`).join('');
+
+          if (proj.liveUrl) {
+            ovLiveBtn.style.display = 'inline-block';
+            ovLiveBtn.href = proj.liveUrl;
+          } else {
+            ovLiveBtn.style.display = 'none';
+          }
+
+          if (ovGitBtn) {
+            ovGitBtn.href = proj.githubUrl || 'https://github.com/umamaheshwaripvbhat';
+            ovGitBtn.textContent = proj.githubUrl ? 'VIEW GITHUB REPO ↗' : 'GITHUB PROFILE ↗';
+          }
+
+          // Rebuild 5x7 reveal blocks (random delay 300–1000ms)
+          blockTimers.forEach(clearTimeout);
+          blockTimers = [];
+          ovBlocks.innerHTML = '';
+          for (let i = 0; i < 35; i++) {
+            const b = document.createElement('div');
+            b.className = 'ov-block';
+            ovBlocks.appendChild(b);
+            const delay = 260 + Math.random() * 680;
+            blockTimers.push(setTimeout(() => b.classList.add('is-gone'), delay));
+          }
+
+          overlayEl.classList.add('is-open');
+          overlayEl.setAttribute('aria-hidden', 'false');
+          playBlip(440, 0.065);
+        }
+
+        function closeOverlay() {
+          if (!overlayOpen) return;
+          overlayOpen = false;
+          syncGlobalNav(navAtTop);
+          overlayEl.classList.remove('is-open');
+          overlayEl.setAttribute('aria-hidden', 'true');
+          playBlip(330, 0.05);
+        }
+        document.getElementById('ovClose').addEventListener('click', closeOverlay);
+
+        // ─── Picking, Wheel, Pointer Drag, Keyboard ───
+        function pickCard(mx, my) {
+          for (let i = 0; i < cards.length; i++) {
+            const c = cards[i];
+            if (gridProg > 0.5 && !c.isPrimaryGrid) continue;
+            if (gridProg <= 0.5 && Math.abs(c.x) > 0.65) continue;
+            const tl = cardPt(c, 0, 1, gridProg);
+            const tr = cardPt(c, 1, 1, gridProg);
+            const bl = cardPt(c, 0, 0, gridProg);
+            const br = cardPt(c, 1, 0, gridProg);
+            const minX = Math.min(tl.x, tr.x, bl.x, br.x);
+            const maxX = Math.max(tl.x, tr.x, bl.x, br.x);
+            const minY = Math.min(tl.y, tr.y, bl.y, br.y);
+            const maxY = Math.max(tl.y, tr.y, bl.y, br.y);
+            if (mx >= minX && mx <= maxX && my >= minY && my <= maxY) return c;
+          }
+          return null;
+        }
+
+        window.addEventListener(
+          'wheel',
+          (e) => {
+            if (overlayOpen || gridMode) return;
+            e.preventDefault();
+            const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            const mul = W < 760 ? 2 : 1;
+            target += d * 0.00042 * mul;
+            if (e.deltaY > 8 && navAtTop) {
+              navAtTop = false;
+              syncGlobalNav(false);
+            } else if (e.deltaY < -8 && !navAtTop) {
+              navAtTop = true;
+              syncGlobalNav(true);
+            }
+          },
+          { passive: false }
+        );
+
+        let ptrDown = false;
+        let dragging = false;
+        let downX = 0;
+        let dragStartTarget = 0;
+        let hoveredCard = null;
+
+        canvas.addEventListener('pointerdown', (e) => {
+          if (overlayOpen) return;
+          ptrDown = true;
+          dragging = false;
+          downX = e.clientX;
+          dragStartTarget = target;
+          canvas.setPointerCapture(e.pointerId);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (overlayOpen) return;
+          if (!ptrDown) {
+            hoveredCard = pickCard(e.clientX, e.clientY);
+            canvas.classList.toggle('is-pointer', Boolean(hoveredCard));
+            return;
+          }
+          const dx = e.clientX - downX;
+          if (!dragging && Math.abs(dx) > 5 && !gridMode) {
+            dragging = true;
+            canvas.classList.add('is-dragging');
+          }
+          if (dragging && !gridMode) {
+            target = dragStartTarget - (dx / W) * 1.1;
+          }
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+          if (!ptrDown) return;
+          ptrDown = false;
+          canvas.classList.remove('is-dragging');
+          if (dragging) {
+            dragging = false;
+            return;
+          }
+          const hit = pickCard(e.clientX, e.clientY);
+          if (hit) openOverlay(hit.proj, hit.pIdx);
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (overlayOpen) {
+            if (e.key === 'Escape') closeOverlay();
+            return;
+          }
+          if (gridMode) return;
+          if (e.key === 'ArrowRight') {
+            target = Math.round(target / PITCH + 1) * PITCH;
+          } else if (e.key === 'ArrowLeft') {
+            target = Math.round(target / PITCH - 1) * PITCH;
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          W = window.innerWidth;
+          H = window.innerHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          renderer.setPixelRatio(dpr);
+          renderer.setSize(W, H, false);
+          rt.setSize(Math.max(1, Math.floor(W * dpr)), Math.max(1, Math.floor(H * dpr)));
+          cam.right = W;
+          cam.top = H;
+          cam.updateProjectionMatrix();
+          bgMat.uniforms.uRes.value.set(W, H);
+          postMat.uniforms.uRes.value.set(W * dpr, H * dpr);
+          cards.forEach((c) => {
+            c.mat.uniforms.uRes.value.set(W, H);
+            c.mat.uniforms.uMobile.value = W < 760 ? 1 : 0;
+          });
+        });
+
+        // ─── Main Animation Loop (Starts After document.fonts.ready) ───
+        function animate() {
+          requestAnimationFrame(animate);
+          const now = performance.now() / 1000;
+          const dt = clamp(now - lastT, 1 / 240, 1 / 20);
+          lastT = now;
+          const elapsed = now - startTime;
+          frameCount++;
+
+          // Scroll inertia matching reference: 1 - (1 - 0.12)^(dt * 30)
+          const ease = 1 - Math.pow(1 - 0.12, dt * 30);
+          pos += (target - pos) * ease;
+          const speed = Math.abs(target - pos);
+
+          // Grid morph lerp: 1 - 0.88^(dt * 60)
+          const gEase = 1 - Math.pow(0.88, dt * 60);
+          gridProg += ((gridMode ? 1 : 0) - gridProg) * gEase;
+
+          // Palette base lerp (5% per frame normalized)
+          curBase.lerp(targetBase, 1 - Math.pow(0.95, dt * 60));
+          bgMat.uniforms.uBase.value.copy(curBase);
+          bgMat.uniforms.uTime.value = elapsed;
+          postMat.uniforms.uTime.value = elapsed;
+
+          // Cross video speed increases with scroll speed
+          if (crossVideo && crossVideo.readyState >= 2) {
+            crossVideo.playbackRate = clamp(1 + speed * 8.5, 1, 3.8);
+          }
+
+          // Update cards, block reveals, centre detection & tilted DOM labels
+          let bestCard = null;
+          let bestAbsX = Infinity;
+
+          for (let i = 0; i < cards.length; i++) {
+            const c = cards[i];
+            c.x = wrapVal(i * PITCH - pos, SPAN);
+            const absX = Math.abs(c.x);
+            if (absX < bestAbsX) {
+              bestAbsX = absX;
+              bestCard = c;
+            }
+
+            // Visibility & 750ms block-reveal glitch trigger
+            const vis = gridMode ? c.isPrimaryGrid : absX < 0.62;
+            if (vis && !c.wasVis && elapsed > 1.2) {
+              c.revStart = now + Math.random() * 0.12;
+            }
+            c.wasVis = vis;
+
+            let rev;
+            if (c.revStart >= 0) {
+              rev = clamp((now - c.revStart) / 0.75, 0, 1);
+            } else {
+              // Staggered intro reveal by distance from center
+              rev = clamp((elapsed - 0.2 - absX * 0.8) / 0.9, 0, 1);
+            }
+
+            // Smooth hover brighten + 1.5% scale
+            const isHov = hoveredCard === c && !dragging && !overlayOpen ? 1 : 0;
+            c.hover += (isHov - c.hover) * clamp(dt * 12, 0, 1);
+            c.scale = 1 + 0.015 * c.hover;
+
+            // Fade out duplicate copies when morphing into 4-card GRID
+            const alpha = c.isPrimaryGrid ? 1 : clamp(1 - gridProg * 1.45, 0, 1);
+
+            const gr = getGridRect(c.pIdx);
+            const tl = cardPt(c, 0, 1, gridProg);
+            const tr = cardPt(c, 1, 1, gridProg);
+            const bl = cardPt(c, 0, 0, gridProg);
+            const onW = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+            const onH = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+
+            const u = c.mat.uniforms;
+            u.uX.value = c.x;
+            u.uS.value = c.scale;
+            u.uGrid.value = gridProg;
+            u.uGR.value.set(gr.cx, gr.cy, gr.w, gr.h);
+            u.uSize.value.set(Math.max(10, onW), Math.max(10, onH));
+            u.uRev.value = rev;
+            u.uHover.value = c.hover;
+            u.uAlpha.value = alpha;
+
+            // Position & tilt DOM label above top-left corner of card
+            if (alpha < 0.05 || (!gridMode && absX > 0.56)) {
+              c.labelEl.style.opacity = '0';
+            } else {
+              const ang = Math.atan2(tr.y - tl.y, tr.x - tl.x);
+              const lx = tl.x + 2;
+              const ly = tl.y - H * 0.006;
+              c.labelEl.style.opacity = (alpha * rev).toFixed(3);
+              c.labelEl.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0) translateY(-100%) rotate(${ang.toFixed(4)}rad)`;
+            }
+          }
+
+          // Centre project change -> update rule tick + 1400 Hz blip
+          if (bestCard && bestCard.pIdx !== centerIdx) {
+            centerIdx = bestCard.pIdx;
+            ruleTickEl.style.left = `${(centerIdx / (N_PROJ - 1)) * 100}%`;
+            if (elapsed > 0.6) playBlip(1400, 0.035);
+          }
+
+          // Giant monospace title scrambling while moving
+          if (speed > 0.004) {
+            if (frameCount % 3 === 0) titleEl.textContent = randomCode();
+          } else if (bestCard) {
+            titleEl.textContent = bestCard.proj.label;
+          }
+
+          // Render Pass 1: Background + Cards into RenderTarget
+          renderer.setRenderTarget(rt);
+          renderer.clear();
+          renderer.render(scene, cam);
+
+          // Render Pass 2: Fullscreen Glass-Slab Post-Process to Screen
+          renderer.setRenderTarget(null);
+          renderer.render(postScene, postCam);
+        }
+
+        const startLoop = () => requestAnimationFrame(animate);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(startLoop);
+        } else {
+          startLoop();
+        }
+      })();
+    </script>
+  </body>
+</html>

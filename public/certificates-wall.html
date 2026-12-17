@@ -1,0 +1,1990 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Umamaheshwari — Certificates Gallery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #17181c;
+        --soft: rgba(23, 24, 28, 0.46);
+        --bg: #e9e9ec;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        --ui: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+        --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--ui);
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .canvas {
+        position: absolute;
+        width: 1600px;
+        height: 893px;
+        left: 50%;
+        top: 50%;
+        transform-origin: center center;
+        overflow: hidden;
+      }
+      .room-photo {
+        position: absolute;
+        inset: 0;
+        width: 1600px;
+        height: 893px;
+        object-fit: cover;
+        pointer-events: none;
+      }
+
+      /* ═══════════════════════ WALL INTERFACE ═══════════════════════ */
+      .wall {
+        position: absolute;
+        left: 240px;
+        top: 62px;
+        width: 1025px;
+        height: 578px;
+        overflow: hidden;
+      }
+
+      .wall-header {
+        position: absolute;
+        left: 28px;
+        right: 28px;
+        top: 22px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        z-index: 20;
+      }
+
+      .user-block {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 2px 8px rgba(23, 24, 28, 0.14);
+        flex-shrink: 0;
+      }
+      .user-name {
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.15;
+        color: var(--ink);
+      }
+      .wall-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 2px;
+        font-size: 10px;
+        color: var(--soft);
+      }
+      .wall-nav-links button {
+        transition: color 0.2s var(--ease);
+      }
+      .wall-nav-links button:hover {
+        color: var(--ink);
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+      }
+      .weather-block {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .weather-temp {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.15;
+      }
+      .weather-sub {
+        font-size: 10px;
+        color: var(--soft);
+      }
+      .clock-block {
+        text-align: center;
+      }
+      .clock-time {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+      .clock-date {
+        font-size: 10px;
+        color: var(--soft);
+      }
+      .bell-wrap {
+        display: flex;
+        align-items: center;
+        padding-left: 18px;
+        border-left: 1px solid rgba(23, 24, 28, 0.16);
+        height: 24px;
+      }
+
+      /* View Toggle */
+      .view-toggle {
+        position: absolute;
+        left: 50%;
+        top: 26px;
+        transform: translateX(-50%);
+        z-index: 25;
+        display: inline-flex;
+        border: 1px solid rgba(23, 24, 28, 0.28);
+        border-radius: 999px;
+        padding: 2px;
+        background: rgba(255, 255, 255, 0.45);
+        backdrop-filter: blur(4px);
+      }
+      .view-toggle button {
+        font-family: var(--mono);
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 4px 12px;
+        border-radius: 999px;
+        color: var(--ink);
+        transition: background 0.25s var(--ease), color 0.25s var(--ease);
+      }
+      .view-toggle button.is-active {
+        background: var(--ink);
+        color: #ffffff;
+      }
+
+      /* Wall View: Cover Row */
+      .cover-row-clip {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 158px;
+        height: 250px;
+        overflow: hidden;
+        z-index: 10;
+        cursor: grab;
+        transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
+      }
+      .cover-row-clip.is-dragging {
+        cursor: grabbing;
+      }
+      .wall.is-pulled .cover-row-clip {
+        opacity: 0;
+        transform: translateY(18px);
+        pointer-events: none;
+      }
+
+      .cover-track {
+        position: absolute;
+        top: 42px;
+        left: 0;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        transition: transform 0.7s var(--ease);
+        will-change: transform;
+      }
+      .cover-track.no-anim {
+        transition: none !important;
+      }
+
+      .cover-item {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        flex-shrink: 0;
+        margin: 0;
+        transition: transform 0.6s var(--ease), margin 0.6s var(--ease);
+      }
+      .cover-item.is-focused {
+        transform: scale(1.3);
+        margin: 0 22px;
+        z-index: 5;
+      }
+      .cover-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 4px;
+        display: block;
+        object-fit: cover;
+        box-shadow: 0 14px 26px -14px rgba(52, 42, 86, 0.45);
+        pointer-events: none;
+      }
+      .cover-caption {
+        position: absolute;
+        left: 50%;
+        top: 129px;
+        transform: translateX(-50%) scale(0.769);
+        transform-origin: top center;
+        width: 210px;
+        text-align: center;
+        font-size: 10px;
+        line-height: 1.32;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s var(--ease);
+      }
+      .cover-item.is-focused .cover-caption {
+        opacity: 1;
+      }
+      .cap-issuer {
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .cap-title {
+        color: var(--ink);
+      }
+      .cap-year {
+        color: var(--soft);
+        font-family: var(--mono);
+        font-size: 9px;
+      }
+
+      .wall-hint {
+        position: absolute;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--soft);
+        z-index: 12;
+        transition: opacity 0.35s var(--ease);
+        pointer-events: none;
+      }
+      .wall.is-pulled .wall-hint {
+        opacity: 0;
+      }
+
+      /* ═══════════════════════ PULLED CREDENTIAL STAGE ═══════════════════════ */
+      .record-stage {
+        position: absolute;
+        inset: 0;
+        z-index: 15;
+        pointer-events: none;
+      }
+
+      /* CSE Verified Credential Pass (Slides out from behind the certificate cover) */
+      .cred-pass {
+        position: absolute;
+        width: 248px;
+        height: 244px;
+        border-radius: 8px;
+        background:
+          linear-gradient(155deg, #161822 0%, #0d0e14 100%);
+        color: #f3efe7;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 24px 48px -18px rgba(15, 16, 22, 0.52);
+        padding: 16px 16px 14px 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: left;
+        opacity: 0;
+        transform: translateX(0);
+        transition: transform 0.8s var(--ease), opacity 0.38s var(--ease);
+        pointer-events: none;
+        cursor: pointer;
+        overflow: hidden;
+      }
+      /* Subtle PCB / Blueprint Grid Overlay */
+      .cred-pass::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        background-size: 18px 18px;
+        pointer-events: none;
+      }
+      .cred-pass.is-out {
+        opacity: 1;
+        transform: translateX(158px);
+        pointer-events: auto;
+      }
+      .cred-pass:hover {
+        border-color: rgba(200, 169, 106, 0.55);
+      }
+
+      .pass-top {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .pass-chip {
+        width: 26px;
+        height: 20px;
+        border-radius: 4px;
+        border: 1px solid rgba(232, 215, 183, 0.45);
+        background: linear-gradient(135deg, #d8be85 0%, #9c7d3c 100%);
+        position: relative;
+      }
+      .pass-chip::after {
+        content: '';
+        position: absolute;
+        inset: 4px;
+        border: 1px solid rgba(15, 16, 22, 0.45);
+        border-radius: 2px;
+      }
+      .pass-status {
+        font-family: var(--mono);
+        font-size: 8.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #10b981;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .pass-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+      }
+
+      .pass-meta {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .pass-row-label {
+        font-family: var(--mono);
+        font-size: 8px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(243, 239, 231, 0.48);
+      }
+      .pass-row-val {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        color: #f3efe7;
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pass-accent-bar {
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background: #c8a96a;
+        opacity: 0.8;
+      }
+      .pass-cta {
+        position: relative;
+        z-index: 2;
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #e8d7b7;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      /* Flying Unfolding Certificate Cover (260x260) — Click again to View Certificate */
+      .sleeve-fly {
+        position: fixed;
+        z-index: 30;
+        width: 260px;
+        height: 260px;
+        border-radius: 5px;
+        overflow: hidden;
+        box-shadow: 0 28px 54px -18px rgba(23, 24, 28, 0.42);
+        pointer-events: none;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .sleeve-fly.is-active {
+        pointer-events: auto;
+      }
+      .sleeve-fly img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .sleeve-click-hint {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(15, 16, 22, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        font-family: var(--mono);
+        font-size: 8.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0;
+        transition: opacity 0.22s ease;
+        pointer-events: none;
+      }
+      .sleeve-fly.is-active:hover .sleeve-click-hint {
+        opacity: 1;
+      }
+
+      /* Title Block (bottom-left of wall) */
+      .title-block {
+        position: absolute;
+        left: 28px;
+        bottom: 24px;
+        max-width: 60%;
+        z-index: 20;
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
+        pointer-events: none;
+      }
+      .title-block.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .tb-issuer {
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink);
+        margin-bottom: 5px;
+      }
+      .tb-title {
+        font-family: var(--ui);
+        font-weight: 800;
+        font-size: 42px;
+        line-height: 0.92;
+        letter-spacing: -0.04em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+      .tb-meta {
+        margin-top: 8px;
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--soft);
+      }
+      .tb-actions {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tb-link {
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(23, 24, 28, 0.28);
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--ink);
+        transition: background 0.2s var(--ease), color 0.2s var(--ease);
+      }
+      .tb-link:hover,
+      .tb-link.is-primary {
+        background: var(--ink);
+        color: #ffffff;
+        border-color: var(--ink);
+      }
+      .tb-link.is-primary:hover {
+        opacity: 0.86;
+      }
+
+      /* CSE Credential Inspector Dock (replaces audio player) */
+      .inspector-card {
+        position: absolute;
+        right: 28px;
+        bottom: 24px;
+        width: 262px;
+        padding: 9px 11px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.62);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(23, 24, 28, 0.12);
+        box-shadow: 0 12px 26px -14px rgba(23, 24, 28, 0.28);
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
+        pointer-events: none;
+      }
+      .inspector-card.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .insp-thumb {
+        width: 40px;
+        height: 40px;
+        border-radius: 4px;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+      .insp-info {
+        min-width: 0;
+        flex: 1;
+      }
+      .insp-top {
+        font-size: 10px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .insp-sub {
+        font-family: var(--mono);
+        font-size: 9px;
+        color: var(--soft);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 1px;
+      }
+      .insp-controls {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        flex-shrink: 0;
+      }
+      .insp-controls button {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+      .insp-controls button:hover {
+        background: rgba(23, 24, 28, 0.12);
+      }
+      .insp-controls button.btn-inspect {
+        background: var(--ink);
+        color: #ffffff;
+      }
+      .insp-controls button.btn-inspect:hover {
+        opacity: 0.85;
+      }
+
+      /* Compact Mode (< 700 canvas px visible wall) */
+      .wall.is-compact .weather-block,
+      .wall.is-compact .bell-wrap,
+      .wall.is-compact .insp-thumb,
+      .wall.is-compact .insp-info {
+        display: none;
+      }
+      .wall.is-compact .title-block {
+        max-width: 58%;
+      }
+      .wall.is-compact .tb-title {
+        font-size: 27px;
+      }
+      .wall.is-compact .inspector-card {
+        width: auto;
+        padding: 8px 10px;
+      }
+
+      /* ═══════════════════════ THE SHELF (44 SPINES) ═══════════════════════ */
+      .shelf-wrap {
+        position: absolute;
+        left: 420px;
+        top: 550px;
+        width: 806px;
+        height: 122px;
+        z-index: 25;
+      }
+      .shelf-shadow {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 10px;
+        background: rgba(23, 24, 28, 0.34);
+        filter: blur(6px);
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .shelf-row {
+        position: absolute;
+        left: 0;
+        bottom: 3px;
+        display: flex;
+        align-items: flex-end;
+        gap: 0.9px;
+      }
+
+      .spine {
+        position: relative;
+        width: 17.4px;
+        border-radius: 2px 2px 0 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 0 5px;
+        transform-origin: bottom center;
+        box-shadow:
+          inset 1.5px 0 0 rgba(255, 255, 255, 0.26),
+          inset -2px 0 3px rgba(0, 0, 0, 0.24);
+        transition: transform 0.32s var(--ease), filter 0.32s var(--ease);
+      }
+      .spine:hover,
+      .spine:focus-visible {
+        transform: translateY(-12px) rotate(var(--tilt));
+        outline: none;
+        z-index: 6;
+      }
+      .spine.is-pulled {
+        transform: translateY(-34px) rotate(0deg) !important;
+        filter: brightness(0.84);
+        z-index: 8;
+      }
+      .spine-text {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        overflow: hidden;
+        max-height: 78px;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        line-height: 1;
+        pointer-events: none;
+      }
+      .spine-title {
+        font-family: var(--ui);
+        font-size: 6.6px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+      .spine-artist {
+        font-family: var(--mono);
+        font-size: 5.2px;
+        opacity: 0.75;
+        white-space: nowrap;
+      }
+      .spine-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        border: 1px solid currentColor;
+        display: grid;
+        place-items: center;
+        opacity: 0.65;
+        flex-shrink: 0;
+        pointer-events: none;
+      }
+      .spine-dot::after {
+        content: '';
+        width: 1.6px;
+        height: 1.6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      /* Spine Tooltip */
+      .spine-tooltip {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 60;
+        background: var(--ink);
+        color: #ffffff;
+        padding: 5px 9px;
+        border-radius: 5px;
+        font-size: 10px;
+        line-height: 1.25;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(-50%, -100%);
+        transition: opacity 0.16s var(--ease);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+      }
+      .spine-tooltip.is-visible {
+        opacity: 1;
+      }
+      .tip-title {
+        font-weight: 600;
+      }
+      .tip-artist {
+        opacity: 0.6;
+        margin-left: 5px;
+      }
+
+      /* Certificate Document Viewer Lightbox */
+      .doc-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        background: rgba(15, 16, 22, 0.86);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      .doc-modal.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .doc-box {
+        width: 100%;
+        max-width: 920px;
+        height: 86vh;
+        background: #121319;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 14px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        color: #f3efe7;
+        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+      }
+      .doc-bar {
+        padding: 13px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .doc-bar-title {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .doc-bar-sub {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        color: rgba(243, 239, 231, 0.6);
+        margin-top: 2px;
+      }
+      .doc-bar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .doc-btn {
+        font-family: var(--mono);
+        font-size: 11px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #f3efe7;
+        transition: background 0.2s ease;
+      }
+      .doc-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .doc-btn.is-verify {
+        border-color: rgba(16, 185, 129, 0.45);
+        color: #34d399;
+        background: rgba(16, 185, 129, 0.12);
+      }
+      .doc-body {
+        flex: 1;
+        background: #0a0b0f;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        overflow: auto;
+      }
+      .doc-body iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 8px;
+        background: #ffffff;
+      }
+      .doc-body img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 8px;
+      }
+      .doc-summary-card {
+        max-width: 560px;
+        width: 100%;
+        background: linear-gradient(155deg, #181a24 0%, #101118 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 14px;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .doc-summary-cover {
+        width: 140px;
+        height: 140px;
+        border-radius: 8px;
+        object-fit: cover;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      }
+      .doc-summary-pill {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #e8d7b7;
+      }
+      .doc-summary-title {
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .doc-summary-desc {
+        font-size: 14px;
+        line-height: 1.6;
+        color: rgba(243, 239, 231, 0.82);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="viewport">
+      <div class="canvas" id="canvas">
+        <img
+          class="room-photo"
+          src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090202_4d0fafbd-23da-4c57-9c79-70ab572912b6.png&w=2400&q=88"
+          alt="Minimalist white gallery room with certificate archive shelf"
+        />
+
+        <!-- WALL INTERFACE -->
+        <section class="wall" id="wall" aria-label="Certificates Gallery Wall">
+          <!-- Header -->
+          <header class="wall-header">
+            <div class="user-block">
+              <img class="avatar" src="/profile.jpg" alt="Umamaheshwari PV Bhat" />
+              <div>
+                <div class="user-name">Umamaheshwari</div>
+                <nav class="wall-nav-links" aria-label="Portfolio Pages">
+                  <button type="button" data-nav-page="home">Home</button>
+                  <span>&middot;</span>
+                  <button type="button" data-nav-page="about">About</button>
+                  <span>&middot;</span>
+                  <button type="button" data-nav-page="projects">Projects</button>
+                  <span>&middot;</span>
+                  <button type="button" data-nav-page="journey">Journey</button>
+                  <span>&middot;</span>
+                  <button type="button" data-nav-page="contact">Contact</button>
+                </nav>
+              </div>
+            </div>
+
+            <div class="header-right">
+              <div class="weather-block">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9.5" cy="9" r="3" />
+                  <path d="M9.5 3.5V2M4.8 5.2L3.8 4.2M14.2 5.2l1-1" />
+                  <path d="M7.5 19h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8.2 10.5 3.5 3.5 0 0 0 7.5 19z" />
+                </svg>
+                <div>
+                  <div class="weather-temp">24&deg;C</div>
+                  <div class="weather-sub">Bengaluru &middot; Verified</div>
+                </div>
+              </div>
+
+              <div class="clock-block">
+                <div class="clock-time" id="clockTime">12:00</div>
+                <div class="clock-date" id="clockDate">Sunday 13 December</div>
+              </div>
+
+              <div class="bell-wrap" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </div>
+            </div>
+          </header>
+
+          <!-- Wall / Shelf Toggle -->
+          <div class="view-toggle" role="tablist" aria-label="View mode">
+            <button type="button" id="btnWall" class="is-active" role="tab" aria-selected="true">Wall</button>
+            <button type="button" id="btnShelf" role="tab" aria-selected="false">Shelf</button>
+          </div>
+
+          <!-- Wall Cover Row -->
+          <div class="cover-row-clip" id="coverRowClip">
+            <div class="cover-track" id="coverTrack"></div>
+          </div>
+
+          <div class="wall-hint">Pull a certificate from the shelf</div>
+
+          <!-- Pulled Certificate Stage (CSE Credential Pass + Inspector Dock) -->
+          <div class="record-stage" id="recordStage">
+            <!-- Sliding CSE Verified Credential Pass -->
+            <button type="button" class="cred-pass" id="credPass" aria-label="Open full certificate">
+              <div class="pass-top">
+                <div class="pass-chip" aria-hidden="true"></div>
+                <div class="pass-status">
+                  <span class="pass-status-dot"></span>
+                  <span id="passStatusText">VERIFIED</span>
+                </div>
+              </div>
+
+              <div class="pass-meta">
+                <div>
+                  <div class="pass-row-label">ISSUING AUTHORITY</div>
+                  <div class="pass-row-val" id="passIssuer">IBM SKILLSBUILD</div>
+                </div>
+                <div>
+                  <div class="pass-row-label">DOMAIN / TRACK</div>
+                  <div class="pass-row-val" id="passTrack">NEURAL &amp; ETHICAL AI</div>
+                </div>
+                <div>
+                  <div class="pass-row-label">CREDENTIAL RECORD</div>
+                  <div class="pass-row-val" id="passCode">IBM · 01 · 2026</div>
+                </div>
+                <div class="pass-accent-bar" id="passAccentBar"></div>
+              </div>
+
+              <div class="pass-cta">
+                <span>OPEN FULL CERTIFICATE</span>
+                <span>&nearr;</span>
+              </div>
+            </button>
+
+            <div class="title-block" id="titleBlock">
+              <div class="tb-issuer" id="tbIssuer"></div>
+              <div class="tb-title" id="tbTitle"></div>
+              <div class="tb-meta" id="tbMeta"></div>
+              <div class="tb-actions" id="tbActions"></div>
+            </div>
+
+            <!-- CSE Credential Inspector Dock (Replaces Music Player) -->
+            <div class="inspector-card" id="inspectorCard">
+              <img class="insp-thumb" id="inspThumb" src="" alt="" />
+              <div class="insp-info">
+                <div class="insp-top" id="inspTop"></div>
+                <div class="insp-sub" id="inspSub"></div>
+              </div>
+              <div class="insp-controls">
+                <button type="button" id="btnPrev" aria-label="Previous certificate" title="Previous">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+                </button>
+                <button type="button" id="btnInspect" class="btn-inspect" aria-label="View full certificate" title="View Full Certificate">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
+                </button>
+                <button type="button" id="btnNext" aria-label="Next certificate" title="Next">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                </button>
+                <button type="button" id="btnCloseWall" aria-label="Return certificate to shelf" title="Return to shelf">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- THE SHELF (44 SPINES ON THE LEDGE) -->
+        <div class="shelf-wrap" id="shelfWrap">
+          <div class="shelf-shadow"></div>
+          <div class="shelf-row" id="shelfRow"></div>
+        </div>
+
+        <div class="spine-tooltip" id="spineTooltip" aria-hidden="true"></div>
+      </div>
+
+      <!-- Flying Unfolding Certificate Cover (Clicking again opens the Full Certificate!) -->
+      <button type="button" class="sleeve-fly" id="sleeveFly" aria-label="Click to view full certificate">
+        <img id="sleeveFlyImg" src="" alt="" />
+        <span class="sleeve-click-hint">Click to View Certificate &nearr;</span>
+      </button>
+    </div>
+
+    <!-- Real Certificate Document Lightbox -->
+    <div class="doc-modal" id="docModal" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="doc-box">
+        <div class="doc-bar">
+          <div>
+            <div class="doc-bar-title" id="docTitle">Certificate</div>
+            <div class="doc-bar-sub" id="docSub"></div>
+          </div>
+          <div class="doc-bar-actions">
+            <a class="doc-btn is-verify" id="docVerifyLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none">Verify Credly &nearr;</a>
+            <a class="doc-btn" id="docOpenLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none">Open File &nearr;</a>
+            <button type="button" class="doc-btn" id="docCloseBtn">Close &times;</button>
+          </div>
+        </div>
+        <div class="doc-body" id="docBody"></div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Parent Portfolio Navigation Bridge
+        document.querySelectorAll('[data-nav-page]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'portfolio:navigate', page: btn.dataset.navPage }, '*');
+            }
+          });
+        });
+
+        // ─── 1. Live Clock ───
+        const clockTimeEl = document.getElementById('clockTime');
+        const clockDateEl = document.getElementById('clockDate');
+        function updateClock() {
+          const d = new Date();
+          clockTimeEl.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          const wd = d.toLocaleDateString('en-GB', { weekday: 'long' });
+          const mon = d.toLocaleDateString('en-GB', { month: 'long' });
+          clockDateEl.textContent = `${wd} ${d.getDate()} ${mon}`;
+        }
+        updateClock();
+        setInterval(updateClock, 15000);
+
+        // ─── 2. Twelve Featured Certificates & Academic Credentials ───
+        const FEATURED = [
+          {
+            title: 'AI Fundamentals',
+            artist: 'IBM SkillsBuild',
+            year: 2026,
+            color: '#222a6c',
+            grade: 'CREDLY',
+            badge: 'AI & ML',
+            track: 'Neural & Ethical AI Track',
+            artSrc: '/cert-art/cert-ai.jpg',
+            stamp: 'IBM · 01',
+            fileUrl: '/certificates/Umamaheshwari PV Bhat1WN24CS309.pdf',
+            fileType: 'pdf',
+            verifyUrl: 'https://www.credly.com/badges/feec264c-c9d9-45d8-86b3-cb5b6c15344c',
+            summary: 'Verified IBM SkillsBuild credential covering core AI concepts, machine learning workflows, natural language processing, and responsible AI design.',
+          },
+          {
+            title: 'Agentic Automation',
+            artist: 'UiPath',
+            year: 2026,
+            color: '#d65f2a',
+            grade: 'VERIFIED',
+            badge: 'AI AGENTS',
+            track: 'Autonomous Workflow Lab',
+            artSrc: '/cert-art/cert-ai.jpg',
+            stamp: 'UIPATH · 02',
+            fileUrl: '/certificates/Agentic Automation.pdf',
+            fileType: 'pdf',
+            summary: 'UiPath Agentic Automation training covering AI-orchestrated workflows, tool-using agents, and enterprise process automation.',
+          },
+          {
+            title: 'System Admin RH124',
+            artist: 'Red Hat',
+            year: 2025,
+            color: '#c5141d',
+            grade: '40 HRS',
+            badge: 'CREDLY',
+            track: 'Enterprise Linux Ops',
+            artSrc: '/cert-art/cert-linux.jpg',
+            stamp: 'RH124 · 03',
+            fileUrl: '/certificates/CourseAttendance20251210-30-zpy5yk.pdf',
+            fileType: 'pdf',
+            verifyUrl: 'https://www.credly.com/badges/3d07d391-7e76-4830-b7b4-e47ed14d0c11',
+            summary: '40-hour Red Hat System Administration I (RH124 - RHA) training covering RHEL administration, permissions, systemd services, networking, and storage.',
+          },
+          {
+            title: 'Linux Fundamentals',
+            artist: 'Red Hat RH104',
+            year: 2025,
+            color: '#18181a',
+            grade: '16 HRS',
+            badge: 'CREDLY',
+            track: 'Shell & Kernel Basics',
+            artSrc: '/cert-art/cert-linux.jpg',
+            stamp: 'RH104 · 04',
+            fileUrl: '/certificates/CourseAttendance20251104-31-g6jqxq.pdf',
+            fileType: 'pdf',
+            verifyUrl: 'https://www.credly.com/badges/e01532a8-f844-4412-b3e5-6924ba24b94f',
+            summary: '16-hour Red Hat Linux Fundamentals (RH104) credential covering Linux CLI operations, shell environments, file hierarchies, and open-source foundations.',
+          },
+          {
+            title: 'Web Design & Dev',
+            artist: 'NSDC Skill India',
+            year: 2025,
+            color: '#2c8c84',
+            grade: 'VERIFIED',
+            badge: 'WEB',
+            track: 'Responsive Architecture',
+            artSrc: '/cert-art/cert-web.jpg',
+            stamp: 'NSDC · 05',
+            fileUrl: '/certificates/certificate_0e985123-f259-488a-9a41-a316980ea081.pdf',
+            fileType: 'pdf',
+            summary: 'NSDC Skill India Digital Hub certification in Web Design & Development covering semantic HTML, responsive CSS systems, and client-side JavaScript.',
+          },
+          {
+            title: 'Python Programming',
+            artist: 'Kaggle',
+            year: 2025,
+            color: '#f2d312',
+            grade: 'VERIFIED',
+            badge: 'PYTHON',
+            track: 'Core Python & Data Flow',
+            artSrc: '/cert-art/cert-cs.jpg',
+            stamp: 'KAGGLE · 06',
+            fileUrl: '/certificates/Umamaheshwari P V Bhat - Python.png',
+            fileType: 'image',
+            summary: 'Kaggle Python Programming certificate covering functions, loops, comprehensions, data structures, and external libraries for AI & software workflows.',
+          },
+          {
+            title: 'TechA Git Foundation',
+            artist: 'Infosys Springboard',
+            year: 2026,
+            color: '#d8ccb0',
+            grade: 'VERIFIED',
+            badge: 'GIT',
+            track: 'Branching & Release Flow',
+            artSrc: '/cert-art/cert-web.jpg',
+            stamp: 'INFOSYS · 07',
+            fileUrl: '/certificates/Infosis.pdf',
+            fileType: 'pdf',
+            summary: 'Infosys Springboard TechA Git Foundation Certification validating version control workflows, repository architecture, and collaborative commits.',
+          },
+          {
+            title: 'Mastering Git',
+            artist: 'Infosys Springboard',
+            year: 2026,
+            color: '#ee4f4d',
+            grade: 'VERIFIED',
+            badge: 'VCS',
+            track: 'Rebase & Merge Mastery',
+            artSrc: '/cert-art/cert-web.jpg',
+            stamp: 'INFOSYS · 08',
+            fileUrl: '/certificates/mastering git.pdf',
+            fileType: 'pdf',
+            summary: 'Advanced Infosys Springboard certification covering interactive rebasing, merge conflict resolution, tagging, and team Git strategies.',
+          },
+          {
+            title: 'Project on Git',
+            artist: 'Infosys Springboard',
+            year: 2026,
+            color: '#b6995c',
+            grade: 'VERIFIED',
+            badge: 'PR LAB',
+            track: 'Collaborative Repo Ops',
+            artSrc: '/cert-art/cert-web.jpg',
+            stamp: 'INFOSYS · 09',
+            fileUrl: '/certificates/project on git.pdf',
+            fileType: 'pdf',
+            summary: 'Hands-on Infosys Springboard applied Git project applying branching models, pull requests, and release workflows end-to-end.',
+          },
+          {
+            title: 'B.E. Computer Science',
+            artist: 'BMSCE Bengaluru',
+            year: 2028,
+            color: '#0d0d0f',
+            grade: 'DEGREE',
+            badge: 'CSE',
+            track: 'Systems, AI & Algorithms',
+            artSrc: '/cert-art/cert-cs.jpg',
+            stamp: 'BMSCE · 10',
+            summary: 'Pursuing B.E. in Computer Science & Engineering at BMS College of Engineering, Bengaluru (Class of 2028), focusing on software systems, AI applications, and interactive 3D web engineering.',
+          },
+          {
+            title: 'Pre-University Honors',
+            artist: 'Deeksha Learning',
+            year: 2024,
+            color: '#e7c2c3',
+            grade: 'CLASS XII',
+            badge: 'STEM',
+            track: 'Physics, Math & CS',
+            artSrc: '/cert-art/cert-cs.jpg',
+            stamp: 'DEEKSHA · 11',
+            summary: 'Completed Class XII State Board STEM foundation at Deeksha Centre for Learning, Bengaluru (2024) with strong emphasis on mathematics and computer science.',
+          },
+          {
+            title: 'ICSE Distinction',
+            artist: 'Acharya Patashala',
+            year: 2022,
+            color: '#d61f5b',
+            grade: 'CLASS X',
+            badge: 'FOUNDATION',
+            track: 'Early Computing Honors',
+            artSrc: '/cert-art/cert-ai.jpg',
+            stamp: 'ICSE · 12',
+            summary: 'Completed Class X ICSE at Acharya Patashala Public School (2022), building early fundamentals in programming and analytical problem solving.',
+          },
+        ];
+
+        const PLAIN_RAW = [
+          ['Data Structures', 'BMSCE Lab', '#3d6b8e'],
+          ['Discrete Math', 'CSE Core', '#8a9a5b'],
+          ['Operating Systems', 'Linux Track', '#e08a2e'],
+          ['Database Design', 'SQL Studio', '#5c4a3d'],
+          ['React Architecture', 'Frontend Lab', '#1f4e5f'],
+          ['TypeScript Systems', 'Type Safety', '#d9a441'],
+          ['REST API Craft', 'FastAPI Core', '#b23a48'],
+          ['Prompt Engineering', 'AI Studio', '#6c757d'],
+          ['RAG Pipelines', 'LLM Research', '#6a3d9a'],
+          ['Shell Scripting', 'Red Hat Lab', '#3a5a40'],
+          ['Computer Networks', 'TCP/IP Lab', '#7fb7be'],
+          ['Clean Code', 'Software Eng', '#e9e2d0'],
+          ['WebGL Shaders', '3D Graphics', '#c1440e'],
+          ['Motion Design', 'UI Craft', '#f0a6ca'],
+          ['System Security', 'Linux Admin', '#14213d'],
+          ['Cloud Basics', 'DevOps Track', '#2a9d8f'],
+          ['Git Workflows', 'CI/CD Lab', '#9c6644'],
+          ['Design Systems', 'Token Studio', '#577590'],
+          ['UX Prototyping', 'Product Lab', '#f3722c'],
+          ['Mobile Layouts', 'React Native', '#a7c957'],
+          ['Algorithmic Design', 'DSA Track', '#4a4e69'],
+          ['OCR Extraction', 'Vision Lab', '#e63946'],
+          ['Spatial Maps', 'OSM Geotech', '#cdb4db'],
+          ['Full-Stack Deploy', 'Vercel Ops', '#ffb703'],
+          ['Testing & QA', 'Reliability', '#264653'],
+          ['Accessibility', 'A11y Spec', '#ff8fab'],
+          ['State Machines', 'Frontend Eng', '#606c38'],
+          ['Graph Theory', 'CS Honors', '#22223b'],
+          ['SQLite Tuning', 'Storage Lab', '#bc6c25'],
+          ['Async Runtimes', 'Node & Web', '#48cae4'],
+          ['Creative Coding', 'Canvas 2D/3D', '#7f5539'],
+          ['Open Source', 'GitHub Craft', '#e5e5e5'],
+        ];
+
+        function hexToRgb(hex) {
+          const n = parseInt(hex.slice(1), 16);
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+        function isLightColor(hex) {
+          const [r, g, b] = hexToRgb(hex);
+          return 0.299 * r + 0.587 * g + 0.114 * b > 152;
+        }
+        function shadeHex(hex, delta) {
+          const [r, g, b] = hexToRgb(hex).map((c) => Math.max(0, Math.min(255, c + delta)));
+          return `rgb(${r},${g},${b})`;
+        }
+
+        function drawPlainCover(rec, motifIdx) {
+          const c = document.createElement('canvas');
+          c.width = 400;
+          c.height = 400;
+          const ctx = c.getContext('2d');
+          const light = isLightColor(rec.color);
+          const ink = light ? '#17181c' : '#f6f3ec';
+          const motifCol = shadeHex(rec.color, light ? -26 : 26);
+
+          ctx.fillStyle = rec.color;
+          ctx.fillRect(0, 0, 400, 400);
+
+          ctx.save();
+          ctx.strokeStyle = motifCol;
+          ctx.fillStyle = motifCol;
+          if (motifIdx === 0) {
+            ctx.lineWidth = 10;
+            for (let r = 36; r <= 145; r += 26) {
+              ctx.beginPath();
+              ctx.arc(200, 205, r, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          } else if (motifIdx === 1) {
+            ctx.lineWidth = 22;
+            for (let x = -200; x < 600; x += 52) {
+              ctx.beginPath();
+              ctx.moveTo(x, 420);
+              ctx.lineTo(x + 260, -20);
+              ctx.stroke();
+            }
+          } else if (motifIdx === 2) {
+            ctx.beginPath();
+            ctx.arc(200, 210, 74, Math.PI, 0);
+            ctx.fill();
+            ctx.fillRect(36, 218, 328, 36);
+          } else if (motifIdx === 3) {
+            for (let r = 0; r < 6; r++) {
+              for (let col = 0; col < 6; col++) {
+                const rad = 5 + ((r + col) % 4) * 4.5;
+                ctx.beginPath();
+                ctx.arc(75 + col * 50, 95 + r * 44, rad, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          } else {
+            for (let i = 0; i < 11; i++) {
+              const bh = 36 + Math.abs(Math.sin(i * 0.8 + rec.year)) * 120;
+              ctx.beginPath();
+              ctx.roundRect(56 + i * 27, 200 - bh / 2, 14, bh, 7);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+
+          ctx.fillStyle = ink;
+          ctx.font = '800 18px Manrope, sans-serif';
+          ctx.fillText(rec.artist.toUpperCase(), 28, 46);
+          ctx.textAlign = 'right';
+          ctx.font = '500 15px "JetBrains Mono", monospace';
+          ctx.fillText(String(rec.year), 372, 46);
+          ctx.textAlign = 'left';
+          ctx.font = '800 26px Manrope, sans-serif';
+          ctx.fillText(rec.title.toUpperCase().slice(0, 20), 28, 368);
+
+          return c.toDataURL('image/png');
+        }
+
+        function buildFeaturedCover(rec, img) {
+          const c = document.createElement('canvas');
+          c.width = 480;
+          c.height = 480;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = rec.color;
+          ctx.fillRect(0, 0, 480, 480);
+
+          if (img) {
+            ctx.drawImage(img, 0, 0, 480, 480);
+            const grad = ctx.createLinearGradient(0, 0, 0, 480);
+            grad.addColorStop(0, 'rgba(12, 13, 18, 0.42)');
+            grad.addColorStop(0.45, 'rgba(12, 13, 18, 0.08)');
+            grad.addColorStop(1, 'rgba(12, 13, 18, 0.78)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 480, 480);
+          }
+
+          ctx.fillStyle = rec.color;
+          ctx.fillRect(0, 0, 480, 12);
+
+          ctx.fillStyle = '#f6f3ec';
+          ctx.font = '500 15px "JetBrains Mono", monospace';
+          ctx.fillText(rec.stamp, 26, 46);
+          ctx.textAlign = 'right';
+          ctx.fillText(String(rec.year), 454, 46);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = rec.color;
+          ctx.beginPath();
+          ctx.roundRect(26, 356, 114, 24, 12);
+          ctx.fill();
+          ctx.fillStyle = isLightColor(rec.color) ? '#17181c' : '#ffffff';
+          ctx.font = '800 11px "JetBrains Mono", monospace';
+          ctx.fillText(rec.grade, 38, 372);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 30px Manrope, sans-serif';
+          ctx.fillText(rec.title.toUpperCase(), 26, 418);
+          ctx.fillStyle = 'rgba(246, 243, 236, 0.8)';
+          ctx.font = '500 14px "JetBrains Mono", monospace';
+          ctx.fillText(rec.artist.toUpperCase(), 26, 446);
+
+          return c.toDataURL('image/jpeg', 0.9);
+        }
+
+        const plainRecords = PLAIN_RAW.map(([title, artist, color], idx) => {
+          const grades = ['VERIFIED', 'HONORS', 'CORE', 'LAB'];
+          const rec = {
+            title,
+            artist,
+            color,
+            year: 2022 + (idx % 5),
+            grade: grades[idx % 4],
+            badge: 'CSE MODULE',
+            track: `${title} Competency`,
+            stamp: `CSE · ${String(idx + 13).padStart(2, '0')}`,
+            summary: `Core Computer Science & Engineering domain module in ${title} practiced across coursework and projects at BMS College of Engineering.`,
+            featured: false,
+          };
+          rec.coverUrl = drawPlainCover(rec, idx % 5);
+          return rec;
+        });
+
+        const featuredRecords = FEATURED.map((f, idx) => ({
+          ...f,
+          featured: true,
+          featuredIdx: idx,
+          coverUrl: drawPlainCover(f, idx % 5),
+        }));
+
+        const SHELF = [];
+        let pCursor = 0;
+        featuredRecords.forEach((f, i) => {
+          f.shelfIdx = SHELF.length;
+          SHELF.push(f);
+          const count = (i + 1) % 3 === 0 ? 2 : 3;
+          for (let k = 0; k < count && pCursor < plainRecords.length; k++) {
+            const p = plainRecords[pCursor++];
+            p.shelfIdx = SHELF.length;
+            SHELF.push(p);
+          }
+        });
+
+        // ─── 3. Build Cover Row & Shelf ───
+        const wallEl = document.getElementById('wall');
+        const coverRowClip = document.getElementById('coverRowClip');
+        const coverTrack = document.getElementById('coverTrack');
+        const shelfRow = document.getElementById('shelfRow');
+        const shelfWrap = document.getElementById('shelfWrap');
+        const spineTooltip = document.getElementById('spineTooltip');
+        const btnWall = document.getElementById('btnWall');
+        const btnShelf = document.getElementById('btnShelf');
+        const canvasEl = document.getElementById('canvas');
+
+        let focusIdx = 5; // Kaggle Python focused initially
+        let pulledIdx = null;
+        let visibleSpinesCount = SHELF.length;
+
+        const coverItems = featuredRecords.map((rec, i) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'cover-item';
+          item.setAttribute('aria-label', `${rec.title} by ${rec.artist}`);
+          item.innerHTML = `
+            <img class="cover-img" src="${rec.coverUrl}" alt="${rec.title}" />
+            <div class="cover-caption">
+              <div class="cap-issuer">${rec.artist}</div>
+              <div class="cap-title">${rec.title}</div>
+              <div class="cap-year">${rec.year}</div>
+            </div>
+          `;
+          item.addEventListener('click', () => {
+            if (didDrag) return;
+            if (focusIdx === i) {
+              pullRecord(rec.shelfIdx);
+            } else {
+              setFocus(i);
+            }
+          });
+          coverTrack.appendChild(item);
+          return item;
+        });
+
+        // Upgrade 12 featured covers with bespoke certificate art
+        const uniqueArt = [...new Set(featuredRecords.map((r) => r.artSrc))];
+        uniqueArt.forEach((src) => {
+          const img = new Image();
+          img.onload = () => {
+            featuredRecords.forEach((rec, i) => {
+              if (rec.artSrc === src) {
+                rec.coverUrl = buildFeaturedCover(rec, img);
+                const imgEl = coverItems[i].querySelector('img');
+                if (imgEl) imgEl.src = rec.coverUrl;
+                if (pulledIdx === rec.shelfIdx) {
+                  document.getElementById('sleeveFlyImg').src = rec.coverUrl;
+                  document.getElementById('inspThumb').src = rec.coverUrl;
+                }
+              }
+            });
+          };
+          img.src = src;
+        });
+
+        const spineEls = SHELF.map((rec, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'spine';
+          const h = 101 + ((i * 7 + 3) % 11);
+          const tilt = (((i * 19) % 17) - 8) * 0.1;
+          btn.style.height = `${h}px`;
+          btn.style.backgroundColor = rec.color;
+          btn.style.color = isLightColor(rec.color) ? '#17181c' : '#f6f3ec';
+          btn.style.setProperty('--tilt', `${tilt.toFixed(2)}deg`);
+          btn.style.transform = `rotate(${tilt.toFixed(2)}deg)`;
+          btn.setAttribute('aria-label', `${rec.title} by ${rec.artist}`);
+          btn.innerHTML = `
+            <span class="spine-text">
+              <span class="spine-title">${rec.title}</span>
+              <span class="spine-artist">${rec.artist}</span>
+            </span>
+            <span class="spine-dot" aria-hidden="true"></span>
+          `;
+
+          const showTip = () => {
+            const cRect = canvasEl.getBoundingClientRect();
+            const sRect = btn.getBoundingClientRect();
+            const sx = (sRect.left + sRect.width / 2 - cRect.left) / currentScale;
+            const sy = (sRect.top - cRect.top) / currentScale - 10;
+            spineTooltip.innerHTML = `<span class="tip-title">${rec.title}</span><span class="tip-artist">${rec.artist}</span>`;
+            spineTooltip.style.left = `${sx}px`;
+            spineTooltip.style.top = `${sy}px`;
+            spineTooltip.classList.add('is-visible');
+          };
+          const hideTip = () => spineTooltip.classList.remove('is-visible');
+
+          btn.addEventListener('mouseenter', showTip);
+          btn.addEventListener('focus', showTip);
+          btn.addEventListener('mouseleave', hideTip);
+          btn.addEventListener('blur', hideTip);
+          btn.addEventListener('click', () => {
+            hideTip();
+            if (pulledIdx === i) {
+              openDocModal(rec);
+            } else {
+              pullRecord(i);
+            }
+          });
+          shelfRow.appendChild(btn);
+          return btn;
+        });
+
+        // ─── 4. Cover Row Drag & Wheel ───
+        function updateCoverRow(instant = false) {
+          if (instant) coverTrack.classList.add('no-anim');
+          coverItems.forEach((el, i) => el.classList.toggle('is-focused', i === focusIdx));
+          const wallW = wallEl.clientWidth || 1025;
+          const centerX = focusIdx * 129 + 22 + 60;
+          coverTrack.style.transform = `translate3d(${wallW / 2 - centerX}px, 0, 0)`;
+          if (instant) {
+            void coverTrack.offsetWidth;
+            coverTrack.classList.remove('no-anim');
+          }
+        }
+
+        function setFocus(idx) {
+          focusIdx = Math.max(0, Math.min(featuredRecords.length - 1, idx));
+          updateCoverRow(false);
+        }
+
+        let dragStartX = 0;
+        let dragStartFocus = 0;
+        let dragging = false;
+        let didDrag = false;
+
+        coverRowClip.addEventListener('pointerdown', (e) => {
+          if (pulledIdx !== null) return;
+          dragging = true;
+          didDrag = false;
+          dragStartX = e.clientX;
+          dragStartFocus = focusIdx;
+          coverRowClip.classList.add('is-dragging');
+          coverRowClip.setPointerCapture(e.pointerId);
+        });
+        coverRowClip.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = (e.clientX - dragStartX) / currentScale;
+          if (Math.abs(dx) > 6) didDrag = true;
+          const steps = Math.round(-dx / 129);
+          const next = Math.max(0, Math.min(featuredRecords.length - 1, dragStartFocus + steps));
+          if (next !== focusIdx) setFocus(next);
+        });
+        coverRowClip.addEventListener('pointerup', () => {
+          dragging = false;
+          coverRowClip.classList.remove('is-dragging');
+        });
+
+        let wheelLock = false;
+        coverRowClip.addEventListener(
+          'wheel',
+          (e) => {
+            if (pulledIdx !== null) return;
+            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            if (Math.abs(delta) < 10 || wheelLock) return;
+            wheelLock = true;
+            setFocus(focusIdx + (delta > 0 ? 1 : -1));
+            setTimeout(() => (wheelLock = false), 260);
+          },
+          { passive: true }
+        );
+
+        // ─── 5. Responsive 1600x893 Scaling ───
+        let currentScale = 1;
+
+        function layoutScene() {
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          currentScale = Math.max(vw / 1600, vh / 893);
+          canvasEl.style.transform = `translate(-50%, -50%) scale(${currentScale})`;
+
+          const visW = vw / currentScale;
+          const visLeft = (1600 - visW) / 2;
+          const visRight = visLeft + visW;
+
+          const wl = Math.max(240, visLeft + 8);
+          const wr = Math.min(1265, visRight - 8);
+          const ww = Math.max(280, wr - wl);
+
+          wallEl.style.left = `${wl}px`;
+          wallEl.style.width = `${ww}px`;
+          wallEl.classList.toggle('is-compact', ww < 700);
+
+          const sl = Math.max(420, visLeft + 12);
+          const sr = Math.min(1226, visRight - 12);
+          const sw = Math.max(120, sr - sl);
+          shelfWrap.style.left = `${sl}px`;
+          shelfWrap.style.width = `${sw}px`;
+          visibleSpinesCount = Math.min(SHELF.length, Math.max(8, Math.floor(sw / 18.3)));
+          spineEls.forEach((el, i) => {
+            el.style.display = i < visibleSpinesCount ? 'flex' : 'none';
+          });
+
+          positionPulledElements();
+          updateCoverRow(true);
+        }
+
+        // ─── 6. Pulling & Returning Certificate ───
+        const sleeveFly = document.getElementById('sleeveFly');
+        const sleeveFlyImg = document.getElementById('sleeveFlyImg');
+        const credPass = document.getElementById('credPass');
+        const passStatusText = document.getElementById('passStatusText');
+        const passIssuer = document.getElementById('passIssuer');
+        const passTrack = document.getElementById('passTrack');
+        const passCode = document.getElementById('passCode');
+        const passAccentBar = document.getElementById('passAccentBar');
+
+        const titleBlock = document.getElementById('titleBlock');
+        const tbIssuer = document.getElementById('tbIssuer');
+        const tbTitle = document.getElementById('tbTitle');
+        const tbMeta = document.getElementById('tbMeta');
+        const tbActions = document.getElementById('tbActions');
+
+        const inspectorCard = document.getElementById('inspectorCard');
+        const inspThumb = document.getElementById('inspThumb');
+        const inspTop = document.getElementById('inspTop');
+        const inspSub = document.getElementById('inspSub');
+
+        function getSleeveTargetRect() {
+          const wRect = wallEl.getBoundingClientRect();
+          const size = 260 * currentScale;
+          const cx = wRect.left + wRect.width / 2 - 72 * currentScale;
+          const top = wRect.top + 143 * currentScale;
+          return { left: cx - size / 2, top, width: size, height: size };
+        }
+
+        function positionPulledElements() {
+          const wW = wallEl.clientWidth || 1025;
+          const sleeveLeftInWall = wW / 2 - 72 - 130;
+          const sleeveTopInWall = 143;
+
+          credPass.style.left = `${sleeveLeftInWall + 64}px`;
+          credPass.style.top = `${sleeveTopInWall + 8}px`;
+
+          if (pulledIdx !== null) {
+            const target = getSleeveTargetRect();
+            sleeveFly.style.left = `${target.left}px`;
+            sleeveFly.style.top = `${target.top}px`;
+            sleeveFly.style.width = `${target.width}px`;
+            sleeveFly.style.height = `${target.height}px`;
+          }
+        }
+
+        let flyAnim = null;
+
+        function pullRecord(idx) {
+          if (idx < 0 || idx >= SHELF.length) return;
+          if (flyAnim) flyAnim.cancel();
+
+          if (pulledIdx !== null) spineEls[pulledIdx].classList.remove('is-pulled');
+
+          pulledIdx = idx;
+          const rec = SHELF[idx];
+          if (rec.featured) setFocus(rec.featuredIdx);
+
+          wallEl.classList.add('is-pulled');
+          btnWall.classList.remove('is-active');
+          btnWall.setAttribute('aria-selected', 'false');
+          btnShelf.classList.add('is-active');
+          btnShelf.setAttribute('aria-selected', 'true');
+          spineEls[idx].classList.add('is-pulled');
+
+          credPass.classList.remove('is-out');
+          titleBlock.classList.remove('is-visible');
+          inspectorCard.classList.remove('is-visible');
+
+          // Populate sleeve, CSE Credential Pass, title block & Inspector Dock
+          sleeveFlyImg.src = rec.coverUrl;
+          passStatusText.textContent = rec.fileUrl ? 'VERIFIED DOC' : rec.grade;
+          passIssuer.textContent = rec.artist.toUpperCase();
+          passTrack.textContent = rec.track.toUpperCase();
+          passCode.textContent = `${rec.stamp} · ${rec.year}`;
+          passAccentBar.style.background = rec.color;
+
+          tbIssuer.textContent = rec.artist;
+          tbTitle.textContent = rec.title;
+          tbMeta.textContent = `${rec.grade} · ${rec.badge} · ${rec.year}`;
+          tbActions.innerHTML = '';
+
+          const viewBtn = document.createElement('button');
+          viewBtn.type = 'button';
+          viewBtn.className = 'tb-link is-primary';
+          viewBtn.textContent = rec.fileUrl ? 'View Certificate ↗' : 'View Details ↗';
+          viewBtn.addEventListener('click', () => openDocModal(rec));
+          tbActions.appendChild(viewBtn);
+
+          if (rec.verifyUrl) {
+            const verLink = document.createElement('a');
+            verLink.className = 'tb-link';
+            verLink.href = rec.verifyUrl;
+            verLink.target = '_blank';
+            verLink.rel = 'noopener noreferrer';
+            verLink.textContent = 'Verify Credly ↗';
+            tbActions.appendChild(verLink);
+          }
+
+          const backBtn = document.createElement('button');
+          backBtn.type = 'button';
+          backBtn.className = 'tb-link';
+          backBtn.textContent = '× Return';
+          backBtn.addEventListener('click', putBack);
+          tbActions.appendChild(backBtn);
+
+          inspThumb.src = rec.coverUrl;
+          inspTop.textContent = rec.title;
+          inspSub.textContent = `${rec.artist} · ${rec.fileUrl ? rec.fileType.toUpperCase() : rec.badge}`;
+
+          const target = getSleeveTargetRect();
+          const sRect = spineEls[idx].getBoundingClientRect();
+
+          sleeveFly.style.opacity = '1';
+          sleeveFly.classList.add('is-active');
+          sleeveFly.style.left = `${target.left}px`;
+          sleeveFly.style.top = `${target.top}px`;
+          sleeveFly.style.width = `${target.width}px`;
+          sleeveFly.style.height = `${target.height}px`;
+
+          positionPulledElements();
+
+          const revealDetails = () => {
+            if (pulledIdx !== idx) return;
+            credPass.classList.add('is-out');
+            titleBlock.classList.add('is-visible');
+            inspectorCard.classList.add('is-visible');
+          };
+
+          if (reduced || sRect.width === 0) {
+            revealDetails();
+            return;
+          }
+
+          const dx = sRect.left + sRect.width / 2 - (target.left + target.width / 2);
+          const dy = sRect.top + sRect.height / 2 - (target.top + target.height / 2);
+          const sx = sRect.width / target.width;
+          const sy = sRect.height / target.height;
+
+          flyAnim = sleeveFly.animate(
+            [
+              { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, filter: 'brightness(0.7)' },
+              { offset: 0.52, transform: `translate(${dx * 0.32}px, ${dy * 0.14}px) scale(0.26, 0.88)`, filter: 'brightness(0.9)' },
+              { transform: 'translate(0px, 0px) scale(1, 1)', filter: 'brightness(1)' },
+            ],
+            { duration: 820, easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)', fill: 'forwards' }
+          );
+          flyAnim.onfinish = revealDetails;
+        }
+
+        function putBack() {
+          if (pulledIdx === null) return;
+          const idx = pulledIdx;
+          pulledIdx = null;
+
+          credPass.classList.remove('is-out');
+          titleBlock.classList.remove('is-visible');
+          inspectorCard.classList.remove('is-visible');
+          sleeveFly.classList.remove('is-active');
+
+          btnWall.classList.add('is-active');
+          btnWall.setAttribute('aria-selected', 'true');
+          btnShelf.classList.remove('is-active');
+          btnShelf.setAttribute('aria-selected', 'false');
+
+          const target = getSleeveTargetRect();
+          const sRect = spineEls[idx].getBoundingClientRect();
+
+          const finishReturn = () => {
+            sleeveFly.style.opacity = '0';
+            spineEls[idx].classList.remove('is-pulled');
+            wallEl.classList.remove('is-pulled');
+          };
+
+          if (reduced || sRect.width === 0) {
+            finishReturn();
+            return;
+          }
+
+          setTimeout(() => {
+            if (pulledIdx !== null) return;
+            const dx = sRect.left + sRect.width / 2 - (target.left + target.width / 2);
+            const dy = sRect.top + sRect.height / 2 - (target.top + target.height / 2);
+            const sx = sRect.width / target.width;
+            const sy = sRect.height / target.height;
+
+            flyAnim = sleeveFly.animate(
+              [
+                { transform: 'translate(0px, 0px) scale(1, 1)', filter: 'brightness(1)' },
+                { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, filter: 'brightness(0.7)' },
+              ],
+              { duration: 520, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }
+            );
+            flyAnim.onfinish = finishReturn;
+          }, 220);
+        }
+
+        // Clicking the pulled certificate sleeve OR the sliding CSE Credential Pass opens the full certificate!
+        sleeveFly.addEventListener('click', () => {
+          if (pulledIdx !== null) openDocModal(SHELF[pulledIdx]);
+        });
+        credPass.addEventListener('click', () => {
+          if (pulledIdx !== null) openDocModal(SHELF[pulledIdx]);
+        });
+        document.getElementById('btnInspect').addEventListener('click', () => {
+          if (pulledIdx !== null) openDocModal(SHELF[pulledIdx]);
+        });
+
+        btnWall.addEventListener('click', putBack);
+        document.getElementById('btnCloseWall').addEventListener('click', putBack);
+        btnShelf.addEventListener('click', () => {
+          if (pulledIdx === null) pullRecord(featuredRecords[focusIdx].shelfIdx);
+        });
+        document.getElementById('btnPrev').addEventListener('click', () => {
+          if (pulledIdx !== null) pullRecord((pulledIdx - 1 + visibleSpinesCount) % visibleSpinesCount);
+        });
+        document.getElementById('btnNext').addEventListener('click', () => {
+          if (pulledIdx !== null) pullRecord((pulledIdx + 1) % visibleSpinesCount);
+        });
+
+        // ─── 7. Real Certificate Document Lightbox ───
+        const docModal = document.getElementById('docModal');
+        const docTitle = document.getElementById('docTitle');
+        const docSub = document.getElementById('docSub');
+        const docBody = document.getElementById('docBody');
+        const docOpenLink = document.getElementById('docOpenLink');
+        const docVerifyLink = document.getElementById('docVerifyLink');
+
+        function openDocModal(rec) {
+          docTitle.textContent = rec.title;
+          docSub.textContent = `${rec.artist} · ${rec.grade} · ${rec.year}`;
+
+          if (rec.verifyUrl) {
+            docVerifyLink.href = rec.verifyUrl;
+            docVerifyLink.style.display = 'inline-block';
+          } else {
+            docVerifyLink.style.display = 'none';
+          }
+
+          if (rec.fileUrl) {
+            docOpenLink.href = rec.fileUrl;
+            docOpenLink.style.display = 'inline-block';
+            docBody.innerHTML =
+              rec.fileType === 'pdf'
+                ? `<iframe src="${rec.fileUrl}#view=FitH" title="${rec.title}"></iframe>`
+                : `<img src="${rec.fileUrl}" alt="${rec.title}" />`;
+          } else {
+            docOpenLink.style.display = 'none';
+            docBody.innerHTML = `
+              <div class="doc-summary-card">
+                <img class="doc-summary-cover" src="${rec.coverUrl}" alt="${rec.title}" />
+                <div class="doc-summary-pill">${rec.stamp} &middot; ${rec.grade} &middot; ${rec.year}</div>
+                <h2 class="doc-summary-title">${rec.title}</h2>
+                <p class="doc-summary-desc">${rec.summary || rec.track}</p>
+              </div>
+            `;
+          }
+
+          docModal.classList.add('is-open');
+          docModal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeDocModal() {
+          docModal.classList.remove('is-open');
+          docModal.setAttribute('aria-hidden', 'true');
+          docBody.innerHTML = '';
+        }
+
+        document.getElementById('docCloseBtn').addEventListener('click', closeDocModal);
+        docModal.addEventListener('click', (e) => {
+          if (e.target === docModal) closeDocModal();
+        });
+
+        // ─── 8. Keyboard Shortcuts ───
+        window.addEventListener('keydown', (e) => {
+          if (docModal.classList.contains('is-open')) {
+            if (e.key === 'Escape') closeDocModal();
+            return;
+          }
+          if (e.key === 'Escape' && pulledIdx !== null) {
+            putBack();
+          } else if (e.key === 'Enter' && pulledIdx !== null) {
+            openDocModal(SHELF[pulledIdx]);
+          } else if (e.key === 'ArrowRight') {
+            if (pulledIdx !== null) pullRecord((pulledIdx + 1) % visibleSpinesCount);
+            else setFocus(focusIdx + 1);
+          } else if (e.key === 'ArrowLeft') {
+            if (pulledIdx !== null) pullRecord((pulledIdx - 1 + visibleSpinesCount) % visibleSpinesCount);
+            else setFocus(focusIdx - 1);
+          }
+        });
+
+        window.addEventListener('resize', layoutScene, { passive: true });
+        layoutScene();
+      })();
+    </script>
+  </body>
+</html>

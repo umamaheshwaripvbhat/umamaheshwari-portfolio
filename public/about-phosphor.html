@@ -1,0 +1,2836 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UMAMAHESHWARI | Compiling Systems</title>
+    <meta
+      name="description"
+      content="Umamaheshwari PV Bhat — Computer Science & Engineering student building intelligent systems and expressive digital worlds."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23101010'/%3E%3Cpath d='M4 4h5a3 3 0 0 1 0 6H6v2H4z' fill='%23ff8a3d'/%3E%3C/svg%3E"
+    />
+
+    <!-- Preload Font & Dive Video -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Sometype+Mono:wght@400..700&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sometype+Mono:wght@400..700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="preload"
+      as="video"
+      href="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261204_052900_326755b7-0208-470f-a280-cf6feb400b92.mp4"
+    />
+
+    <!-- Flickity CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flickity@2.2.1/dist/flickity.min.css"
+    />
+
+    <!-- Three.js Import Map -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <!-- GSAP + Lenis + Flickity (defer) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/flickity@2.2.1/dist/flickity.pkgd.min.js"></script>
+
+    <style>
+      :root {
+        --bg: #101010;
+        --mid: #2f2b27;
+        --crt: #4a2410;
+        --accent: #ff8a3d;
+        --text: #f2ede6;
+        --dim: rgba(242, 237, 230, 0.72);
+        --line: rgba(242, 237, 230, 0.2);
+        --pad: clamp(18px, 2.2vw, 34px);
+        --small: max(10.5px, 0.86vw);
+        --vh: 1vh;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html.lenis,
+      html.lenis body {
+        height: auto;
+      }
+      .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+      }
+      .lenis.lenis-stopped {
+        overflow: clip;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Sometype Mono', ui-monospace, monospace;
+        text-transform: uppercase;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+
+      a,
+      button {
+        color: inherit;
+        font: inherit;
+        text-transform: inherit;
+        text-decoration: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      .svg-arrow {
+        display: inline-block;
+        width: 1.05em;
+        height: 1.05em;
+        vertical-align: -0.17em;
+      }
+
+      /* Text splitting */
+      .w {
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .c {
+        display: inline-block;
+        white-space: pre;
+      }
+      [data-decode] .c {
+        opacity: 0;
+      }
+
+      /* ═══════════════════════════ LOADER ═══════════════════════════ */
+      .loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: var(--bg);
+        display: grid;
+        place-items: center;
+      }
+      .loader-inner {
+        width: min(420px, 78vw);
+        font-size: var(--small);
+        letter-spacing: 0.04em;
+        opacity: 0;
+      }
+      .loader-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 12px;
+      }
+      .loader-brand {
+        font-weight: 700;
+        font-size: 1.25em;
+        letter-spacing: -0.02em;
+      }
+      .loader-pct {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .loader-bar {
+        display: grid;
+        grid-template-columns: repeat(25, 1fr);
+        gap: 3px;
+        height: 12px;
+      }
+      .loader-seg {
+        background: var(--accent);
+        transform: skewX(-18deg);
+        opacity: 0;
+      }
+      .loader-status {
+        margin-top: 12px;
+        color: var(--dim);
+      }
+
+      /* Existing top & bottom bars removed — unified GlobalTopNav renders in parent App */
+      .top-nav,
+      .community-pill {
+        display: none !important;
+      }
+      .top-nav > * {
+        pointer-events: auto;
+      }
+
+      .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-top: 16px;
+      }
+      .nav-brand {
+        font-weight: 700;
+        font-size: clamp(20px, 1.85vw, 27px);
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+      .nav-sub {
+        font-size: max(8.5px, 0.68vw);
+        line-height: 1.35;
+        letter-spacing: 0.04em;
+        border-left: 1px solid var(--line);
+        padding-left: 22px;
+        color: var(--dim);
+      }
+
+      .menu-wrap {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .menu-tab {
+        width: clamp(108px, 8.2vw, 118px);
+        height: 48px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: var(--small);
+        letter-spacing: 0.04em;
+      }
+      .menu-tab:hover {
+        color: var(--accent);
+      }
+      .burger {
+        width: 9px;
+        height: 7px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .burger span {
+        display: block;
+        width: 100%;
+        height: 1px;
+        background: currentColor;
+      }
+
+      .menu-dropdown {
+        position: absolute;
+        top: 47px;
+        min-width: 230px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 0 0 10px 10px;
+        padding: 10px 0;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-6px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      .menu-wrap.is-open .menu-dropdown {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+      .menu-row {
+        width: 100%;
+        padding: 9px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        font-size: var(--small);
+        letter-spacing: 0.04em;
+        transition: color 0.2s ease;
+      }
+      .menu-row:hover {
+        color: var(--accent);
+      }
+
+      .nav-explore {
+        padding-top: 22px;
+        font-size: var(--small);
+        letter-spacing: 0.04em;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: color 0.2s ease;
+      }
+      .nav-explore:hover {
+        color: var(--accent);
+      }
+
+      .community-pill {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        z-index: 45;
+        height: 50px;
+        padding: 0 26px;
+        gap: 18px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        font-size: var(--small);
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      .pill-icons {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .pill-icons a,
+      .pill-icons button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 17px;
+        height: 17px;
+        transition: color 0.2s ease;
+      }
+      .pill-icons a:hover,
+      .pill-icons button:hover {
+        color: var(--accent);
+      }
+      .pill-icons svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      /* Custom Cursor Bubble (native cursor always visible) */
+      .cursor-bubble {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 90;
+        pointer-events: none;
+        opacity: 0;
+        transform-origin: 0 0;
+      }
+      .cursor-bubble-inner {
+        transform: translate(18px, 18px) scale(0.6);
+        transform-origin: 0 0;
+        opacity: 0;
+        padding: 9px 14px;
+        border: 1px solid rgba(255, 138, 61, 0.7);
+        background: rgba(16, 16, 16, 0.82);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border-radius: 999px;
+        font-size: var(--small);
+        letter-spacing: 0.06em;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        white-space: nowrap;
+        transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.2);
+      }
+      .cursor-bubble.is-visible {
+        opacity: 1;
+      }
+      .cursor-bubble.is-visible .cursor-bubble-inner {
+        opacity: 1;
+        transform: translate(18px, 18px) scale(1);
+      }
+      .cursor-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent), 0 0 14px rgba(255, 138, 61, 0.7);
+        flex-shrink: 0;
+      }
+
+      /* ═══════════════════════════ SECTION 1: HERO ═══════════════════════════ */
+      .home-header {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        overflow: hidden;
+        background: #0b0908;
+      }
+
+      .hero-loop-wrap {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+      }
+      .hero-loop-wrap::after,
+      .dive-shade {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(90deg, rgba(10, 8, 7, 0.72) 0%, rgba(10, 8, 7, 0.25) 42%, rgba(10, 8, 7, 0) 60%),
+          linear-gradient(0deg, rgba(10, 8, 7, 0.85) 0%, rgba(10, 8, 7, 0) 30%),
+          linear-gradient(180deg, rgba(10, 8, 7, 0.7) 0%, rgba(10, 8, 7, 0) 18%);
+      }
+      .hero-loop-video,
+      .dive-video,
+      .return-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .grain-layer {
+        position: absolute;
+        inset: -50%;
+        z-index: 2;
+        opacity: 0.07;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        animation: grain 1s steps(6) infinite;
+      }
+      @keyframes grain {
+        0% { transform: translate(0, 0); }
+        20% { transform: translate(-4%, 3%); }
+        40% { transform: translate(3%, -5%); }
+        60% { transform: translate(-6%, -2%); }
+        80% { transform: translate(5%, 4%); }
+        100% { transform: translate(0, 0); }
+      }
+
+      .crt-boot {
+        position: absolute;
+        z-index: 3;
+        pointer-events: none;
+        text-transform: none;
+        line-height: 1.62;
+        color: #ffc48a;
+        letter-spacing: 0.01em;
+        white-space: pre;
+        text-shadow: 0 0 6px rgba(255, 120, 40, 0.85), 0 0 18px rgba(255, 90, 20, 0.45);
+      }
+      .crt-boot .prompt {
+        color: #ff7a2a;
+      }
+      .crt-caret {
+        display: inline-block;
+        animation: caretBlink 1s steps(1) infinite;
+      }
+      @keyframes caretBlink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+
+      .hero-click-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .dive-wrapper {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        opacity: 0;
+        background: #140602;
+        pointer-events: none;
+      }
+      .return-video {
+        display: none;
+      }
+      .dive-shade {
+        z-index: 2;
+      }
+
+      .hero-headline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(58px + 3.6vw);
+        z-index: 6;
+        font-weight: 700;
+        font-size: 8.4vw;
+        line-height: 0.94;
+        letter-spacing: -0.055em;
+        color: var(--text);
+        pointer-events: none;
+      }
+      .hero-line {
+        display: block;
+        width: 100%;
+        padding-left: calc(var(--pad) + 0.2vw);
+      }
+
+      .hero-corner {
+        position: absolute;
+        right: calc(var(--pad) + 12px);
+        bottom: calc(86px + 1.6vw);
+        z-index: 6;
+        font-size: var(--small);
+        line-height: 1.45;
+        letter-spacing: 0.04em;
+        pointer-events: none;
+      }
+
+      .hero-skip {
+        position: absolute;
+        left: var(--pad);
+        bottom: 44px;
+        z-index: 6;
+        font-size: var(--small);
+        letter-spacing: 0.04em;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: color 0.2s ease;
+      }
+      .hero-skip:hover {
+        color: var(--accent);
+      }
+      .hero-skip::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: -40px;
+        bottom: -12px;
+        height: 1px;
+        background: rgba(242, 237, 230, 0.5);
+      }
+
+      .hero-hairline {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 39px;
+        z-index: 6;
+        height: 1px;
+        background: var(--line);
+        pointer-events: none;
+      }
+
+      /* ═══════════════════════════ SECTION 2: CRT STAGE ═══════════════════════════ */
+      .stage-wrap {
+        position: relative;
+      }
+      .stage {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100lvh;
+        overflow: hidden;
+        background: #200a02;
+      }
+      .crt-bg {
+        position: absolute;
+        inset: 0;
+        background: url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_052834_0c2266d6-ecd0-4214-9c0f-962ee0a75f91.png&w=1920&q=85')
+          center / cover no-repeat;
+      }
+      .crt-bg::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.18) 0 2px,
+          transparent 2px 4px
+        );
+        mix-blend-mode: multiply;
+        animation: scanRoll 7s linear infinite;
+      }
+      @keyframes scanRoll {
+        from { background-position: 0 0; }
+        to { background-position: 0 160px; }
+      }
+
+      .crt-flicker {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 50% 45%, rgba(255, 120, 40, 0.12), transparent 60%);
+        animation: crtFlicker 3.2s infinite;
+      }
+      @keyframes crtFlicker {
+        0%, 100% { opacity: 0.85; }
+        47% { opacity: 1; }
+        49% { opacity: 0.7; }
+        52% { opacity: 1; }
+      }
+
+      .about-statement-wrap {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        padding: 0 var(--pad);
+      }
+      .about-statement {
+        font-weight: 500;
+        font-size: 3.75vw;
+        line-height: 0.95;
+        letter-spacing: -0.045em;
+        color: #ffe6cf;
+        text-shadow: 0 0 0.18em rgba(255, 110, 30, 0.7), 0 0 0.6em rgba(255, 90, 20, 0.35);
+        max-width: 84vw;
+        text-align: center;
+      }
+      .about-highlight {
+        color: #ffb36b;
+      }
+      .inline-glyph {
+        display: inline-block;
+        width: 0.78em;
+        height: 0.78em;
+        margin: 0 0.08em;
+        vertical-align: -0.1em;
+      }
+
+      .scene-3d-wrap {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 50%;
+        height: 100%;
+        z-index: 3;
+        pointer-events: none;
+      }
+      .scene-3d-wrap::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 52%, rgba(255, 120, 40, 0.16), transparent 62%);
+      }
+      #pc-canvas {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .stage-scroll {
+        position: relative;
+        z-index: 4;
+        margin-top: -100vh;
+        pointer-events: none;
+      }
+      .about-spacer {
+        height: 100vh;
+      }
+
+      .how-wrap {
+        position: relative;
+      }
+      .how-step {
+        position: relative;
+        height: 100vh;
+      }
+      .how-step.step-1 {
+        height: 200vh;
+      }
+
+      .offer-panel {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        margin-left: 50%;
+        width: 50%;
+        background: var(--bg);
+        border-left: 1px solid rgba(242, 237, 230, 0.08);
+        padding: 76px calc(var(--pad) + 2px) 0 48px;
+        display: flex;
+        flex-direction: column;
+        pointer-events: auto;
+      }
+      .panel-tag {
+        font-size: clamp(12px, 1.2vw, 17px);
+        letter-spacing: 0.03em;
+      }
+      .panel-rule-row {
+        margin-top: 18px;
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .panel-rule-row::before {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+      .slashes {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding-left: 14px;
+        background: var(--bg);
+      }
+      .slash {
+        width: clamp(16px, 1.5vw, 22px);
+        height: clamp(15px, 1.55vw, 23px);
+        border: 2px solid var(--text);
+        transform: skewX(-28deg);
+      }
+      .slash.filled {
+        background: var(--text);
+      }
+
+      .panel-scroll-btn {
+        align-self: flex-end;
+        margin-top: calc(7.5 * var(--vh));
+        font-size: var(--small);
+        letter-spacing: 0.04em;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: color 0.2s ease;
+      }
+      .panel-scroll-btn:hover {
+        color: var(--accent);
+      }
+      .panel-subrule {
+        margin-top: 14px;
+        margin-left: 4.3vw;
+        height: 1px;
+        background: var(--line);
+      }
+
+      .panel-body {
+        display: grid;
+        grid-template-columns: 4.3vw 1fr;
+        margin-top: 18px;
+        align-items: start;
+      }
+      .panel-num {
+        font-size: clamp(20px, 2.3vw, 33px);
+        font-weight: 500;
+        line-height: 1;
+      }
+      .panel-word {
+        font-weight: 700;
+        font-size: 13.4vw;
+        line-height: 0.86;
+        letter-spacing: -0.07em;
+        margin-top: calc(3.6 * var(--vh));
+        white-space: nowrap;
+      }
+      .panel-copy {
+        font-size: clamp(14px, 1.55vw, 22px);
+        line-height: 1.42;
+        letter-spacing: 0.02em;
+        margin-top: calc(4.6 * var(--vh));
+        max-width: 30em;
+        color: var(--dim);
+      }
+
+      /* Mobile bottom track container (used at <=990px) */
+      .mobile-track-shell {
+        display: none;
+      }
+
+      /* ═══════════════════════════ SECTION 3: SOURCE CREDITS ═══════════════════════════ */
+      .credits {
+        position: relative;
+        z-index: 10;
+        background: var(--bg);
+        padding: clamp(80px, 10.5vw, 150px) 0 140px;
+        overflow: hidden;
+      }
+      .credits-heading {
+        text-align: center;
+        font-weight: 700;
+        font-size: 7.9vw;
+        line-height: 0.9;
+        letter-spacing: -0.05em;
+      }
+
+      .marquee-shell {
+        margin: clamp(28px, 3vw, 44px) var(--pad) 0;
+        height: 46px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+      }
+      .marquee-shift {
+        display: flex;
+        white-space: nowrap;
+        will-change: transform;
+      }
+      .marquee-track {
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+        will-change: transform;
+      }
+      .marquee-item {
+        font-size: clamp(12px, 1.18vw, 17px);
+        letter-spacing: 0.16em;
+        padding: 0 2.3vw;
+        display: inline-flex;
+        align-items: center;
+        gap: 2.3vw;
+      }
+      .marquee-slash {
+        opacity: 0.6;
+      }
+
+      .carousel-wrap {
+        margin-top: clamp(28px, 3vw, 44px);
+      }
+      .flickity-carousel::after {
+        content: 'flickity';
+        display: none;
+      }
+      .flickity-viewport {
+        overflow: visible !important;
+      }
+      .poster-cell {
+        width: 42.7vw;
+        margin: 0 1.4vw;
+      }
+      .poster-card {
+        width: 100%;
+        aspect-ratio: 960 / 590;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 138, 61, 0.4);
+        background-color: #1a1512;
+        background-image: url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_052646_70e44779-a76d-4d71-8b3b-22a0ff0cc17d.png&w=2048&q=85');
+        background-size: 213.333% auto;
+        background-repeat: no-repeat;
+        box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+      }
+      .poster-bit { background-position: 3.4% 3.51%; }
+      .poster-ram { background-position: 96.69% 3.51%; }
+      .poster-sig { background-position: 3.4% 94.03%; }
+      .poster-nul { background-position: 96.69% 94.03%; }
+
+      .poster-meta {
+        margin-top: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: var(--small);
+        letter-spacing: 0.06em;
+        color: var(--dim);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      .poster-cell.is-selected .poster-meta {
+        opacity: 1;
+      }
+
+      /* ═══════════════════════════ TABLET & MOBILE (<= 990px) ═══════════════════════════ */
+      @media (max-width: 990px) {
+        .nav-sub,
+        .nav-explore-label,
+        .cursor-bubble {
+          display: none !important;
+        }
+        .community-pill {
+          height: 44px;
+          gap: 14px;
+          padding: 0 20px;
+        }
+        .hero-headline {
+          font-size: 12.6vw;
+          top: calc(84px + 4vw);
+        }
+        .hero-corner {
+          right: auto;
+          left: var(--pad);
+          bottom: 150px;
+        }
+        .hero-skip {
+          bottom: 100px;
+        }
+        .hero-hairline {
+          bottom: 86px;
+        }
+        .about-statement {
+          font-size: 6.4vw;
+          max-width: 92vw;
+        }
+
+        .scene-3d-wrap {
+          width: 100%;
+          height: 50%;
+          top: 0;
+          left: 0;
+        }
+        .mobile-track-shell {
+          display: block;
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 48%;
+          bottom: 0;
+          background: var(--bg);
+          border-top: 1px solid var(--line);
+          overflow: hidden;
+          z-index: 5;
+          pointer-events: auto;
+        }
+        .mobile-track {
+          display: flex;
+          height: 100%;
+          will-change: transform;
+        }
+        .mobile-track .offer-panel {
+          position: relative;
+          top: auto;
+          margin-left: 0;
+          width: 100%;
+          min-width: 100%;
+          height: 100%;
+          border-left: none;
+          padding: 18px var(--pad) 0;
+        }
+        .panel-scroll-btn {
+          margin-top: 14px;
+        }
+        .panel-subrule {
+          margin-left: 9vw;
+        }
+        .panel-body {
+          grid-template-columns: 9vw 1fr;
+        }
+        .panel-word {
+          font-size: 20vw;
+          margin-top: 8px;
+        }
+        .panel-copy {
+          margin-top: 14px;
+        }
+
+        .credits-heading {
+          font-size: 11vw;
+        }
+        .poster-cell {
+          width: 66vw;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .pill-label {
+          display: none;
+        }
+        .hero-headline {
+          font-size: 14.6vw;
+        }
+        .hero-corner {
+          bottom: 146px;
+          font-size: 10.5px;
+        }
+        .about-statement {
+          font-size: 7.6vw;
+        }
+        .panel-word {
+          font-size: 24vw;
+        }
+        .panel-copy {
+          font-size: 13px;
+        }
+        .credits-heading {
+          font-size: 12.4vw;
+        }
+        .poster-cell {
+          width: 70vw;
+        }
+      }
+
+      /* Reduced Motion */
+      @media (prefers-reduced-motion: reduce) {
+        .grain-layer,
+        .crt-bg::after,
+        .crt-flicker {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOADER -->
+    <div class="loader" id="loader" aria-hidden="true">
+      <div class="loader-inner" id="loaderInner">
+        <div class="loader-top">
+          <span class="loader-brand">UMAMAHESHWARI</span>
+          <span class="loader-pct" id="loaderPct">0%</span>
+        </div>
+        <div class="loader-bar" id="loaderBar"></div>
+        <div class="loader-status" id="loaderStatus">BOOTING ...</div>
+      </div>
+    </div>
+
+    <!-- FIXED NAV -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <button type="button" class="nav-brand" id="navTopBtn" data-decode data-transition-scramble data-stagger="0.04" data-hover-scramble>
+          UMAMAHESHWARI
+        </button>
+        <div class="nav-sub" data-decode data-transition-scramble data-stagger="0.0125">
+          POWERED BY<br />BMSCE · CSE &apos;28
+        </div>
+      </div>
+
+      <div class="menu-wrap" id="menuWrap">
+        <button type="button" class="menu-tab" id="menuTab" aria-expanded="false">
+          <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span data-decode data-transition-scramble data-stagger="0.04">MENU</span>
+        </button>
+        <nav class="menu-dropdown" id="menuDropdown" aria-label="Portfolio Menu">
+          <button type="button" class="menu-row" data-nav-page="home">
+            <span>/ HOME</span><span>00</span>
+          </button>
+          <button type="button" class="menu-row" data-scroll-target="#offer">
+            <span>/ ABOUT · BUILD</span><span>01</span>
+          </button>
+          <button type="button" class="menu-row" data-nav-page="projects">
+            <span>/ PROJECTS</span><span>02</span>
+          </button>
+          <button type="button" class="menu-row" data-nav-page="certificates">
+            <span>/ CERTIFICATES</span><span>03</span>
+          </button>
+          <button type="button" class="menu-row" data-nav-page="journey">
+            <span>/ JOURNEY</span><span>04</span>
+          </button>
+          <button type="button" class="menu-row" data-nav-page="contact">
+            <span>/ CONTACT</span><span>05</span>
+          </button>
+        </nav>
+      </div>
+
+      <button
+        type="button"
+        class="nav-explore"
+        id="navExploreBtn"
+        data-decode
+        data-transition-scramble
+        data-stagger="0.03"
+        data-hover-scramble
+      >
+        <span class="nav-explore-label">EXPLORE</span>
+        <svg class="svg-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+          <path d="M2 8h11M9 4l4 4-4 4" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- FIXED COMMUNITY / CONNECT PILL -->
+    <div class="community-pill">
+      <span class="pill-label" data-decode data-transition-scramble data-stagger="0.0125">
+        CONNECT WITH UMA:
+      </span>
+      <div class="pill-icons">
+        <a
+          href="https://github.com/umamaheshwaripvbhat"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+          title="GitHub"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+          </svg>
+        </a>
+        <button type="button" data-nav-page="projects" aria-label="Projects" title="Projects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+        </button>
+        <button type="button" data-nav-page="contact" aria-label="Contact" title="Contact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- CUSTOM CURSOR BUBBLE (native cursor stays visible) -->
+    <div class="cursor-bubble" id="cursorBubble" aria-hidden="true">
+      <div class="cursor-bubble-inner">
+        <span class="cursor-dot"></span>
+        <span id="cursorBubbleText">CLICK TO ENTER</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ SECTION 1: HERO ═══════════════════════════ -->
+    <section class="home-header" id="homeHeader" aria-label="About CRT Workshop Intro">
+      <div class="hero-loop-wrap" id="heroLoopWrap">
+        <video
+          id="heroLoopVideo"
+          class="hero-loop-video"
+          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261204_052837_d9e45929-36e7-4080-b7ae-1d6e0b3612fc.mp4"
+          poster="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_052643_7d69d62b-d00e-4d3d-b505-11c8a6880ff8.png&w=1920&q=85"
+          muted
+          loop
+          playsinline
+          autoplay
+          preload="auto"
+        ></video>
+      </div>
+
+      <div class="grain-layer" aria-hidden="true"></div>
+      <div class="crt-boot" id="crtBoot" aria-hidden="true"></div>
+
+      <button
+        type="button"
+        class="hero-click-layer"
+        id="heroClickLayer"
+        aria-label="Enter CRT Stage"
+        data-cursor-bubble-text="CLICK TO ENTER"
+      ></button>
+
+      <div class="dive-wrapper" id="diveWrapper">
+        <video
+          id="diveVideo"
+          class="dive-video"
+          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261204_052900_326755b7-0208-470f-a280-cf6feb400b92.mp4"
+          muted
+          playsinline
+          preload="auto"
+        ></video>
+        <video
+          id="returnVideo"
+          class="return-video"
+          src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/84e0f229-61cf-4457-a722-5f6e53f55f9d.mp4"
+          muted
+          playsinline
+          preload="auto"
+        ></video>
+        <div class="dive-shade" id="diveShade"></div>
+      </div>
+
+      <h1 class="hero-headline">
+        <span class="hero-line" id="heroLine1" data-decode data-transition-scramble data-stagger="0.075">
+          COMPILING
+        </span>
+        <span class="hero-line" id="heroLine2" data-decode data-transition-scramble data-stagger="0.075">
+          SYSTEMS
+        </span>
+      </h1>
+
+      <div class="hero-corner" id="heroCorner" data-decode data-transition-scramble data-stagger="0.0125">
+        UMAMAHESHWARI PV BHAT — CSE &apos;28<br />
+        AT BMS COLLEGE OF ENGINEERING,<br />
+        BENGALURU. ENGINEERING WITH INTENT.
+      </div>
+
+      <button
+        type="button"
+        class="hero-skip"
+        id="heroSkipBtn"
+        data-decode
+        data-transition-scramble
+        data-stagger="0.03"
+        data-hover-scramble
+      >
+        SKIP INTRO
+        <svg class="svg-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+          <path d="M2 8h11M9 4l4 4-4 4" />
+        </svg>
+      </button>
+      <div class="hero-hairline" id="heroHairline"></div>
+    </section>
+
+    <!-- ═══════════════════════════ SECTION 2: CRT STAGE ═══════════════════════════ -->
+    <main>
+      <div class="stage-wrap" id="stageWrap">
+        <div class="stage" id="stage">
+          <div class="crt-bg"></div>
+          <div class="crt-flicker"></div>
+
+          <div class="about-statement-wrap" id="aboutStatementWrap">
+            <p class="about-statement" id="aboutStatement" data-decode>
+              <span class="about-highlight">UMAMAHESHWARI</span>
+              <svg class="inline-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                <path d="M2 8h11M9 4l4 4-4 4" />
+              </svg>
+              TURNS SOLID
+              <svg class="inline-glyph" viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor">
+                <path d="M0 0h8v8H0zM1 1v6h6V1z" fill-rule="evenodd" />
+                <rect x="2" y="2" width="1" height="1" />
+                <rect x="5" y="2" width="1" height="1" />
+                <rect x="2" y="5" width="4" height="1" />
+              </svg>
+              ENGINEERING
+              <svg class="inline-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                <path d="M2 8h11M9 4l4 4-4 4" />
+              </svg>
+              INTO INTELLIGENT DIGITAL WORLDS.
+            </p>
+          </div>
+
+          <div class="scene-3d-wrap" id="scene3dWrap">
+            <canvas id="pc-canvas"></canvas>
+          </div>
+
+          <div class="mobile-track-shell" id="mobileTrackShell">
+            <div class="mobile-track" id="mobileTrack"></div>
+          </div>
+        </div>
+
+        <div class="stage-scroll">
+          <div class="about-spacer"></div>
+          <div class="how-wrap" id="offer">
+            <!-- Step 1 (200vh) -->
+            <div class="how-step step-1" data-step="0">
+              <article class="offer-panel" data-panel="0">
+                <div class="panel-tag" data-decode data-panel-decode data-stagger="0.0125">/ ABOUT · PROFILE</div>
+                <div class="panel-rule-row">
+                  <div class="slashes">
+                    <span class="slash filled"></span>
+                    <span class="slash"></span>
+                    <span class="slash"></span>
+                    <span class="slash"></span>
+                  </div>
+                </div>
+                <button type="button" class="panel-scroll-btn" data-next-step="1" data-hover-scramble>
+                  SCROLL DOWN
+                  <svg class="svg-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                    <path d="M8 2v11M4 9l4 4 4-4" />
+                  </svg>
+                </button>
+                <div class="panel-subrule"></div>
+                <div class="panel-body">
+                  <div class="panel-num">01</div>
+                  <div>
+                    <div class="panel-word" data-decode data-panel-decode data-stagger="0.1">2028</div>
+                    <p class="panel-copy" data-decode data-panel-decode data-stagger="0.0125">
+                      B.E. COMPUTER SCIENCE &amp; ENGINEERING<br />AT BMS COLLEGE OF ENGINEERING, BENGALURU.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="how-step" data-step="1">
+              <article class="offer-panel" data-panel="1">
+                <div class="panel-tag" data-decode data-panel-decode data-stagger="0.0125">/ ABOUT · ARCHITECTURE</div>
+                <div class="panel-rule-row">
+                  <div class="slashes">
+                    <span class="slash filled"></span>
+                    <span class="slash filled"></span>
+                    <span class="slash"></span>
+                    <span class="slash"></span>
+                  </div>
+                </div>
+                <button type="button" class="panel-scroll-btn" data-next-step="2" data-hover-scramble>
+                  SCROLL DOWN
+                  <svg class="svg-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                    <path d="M8 2v11M4 9l4 4 4-4" />
+                  </svg>
+                </button>
+                <div class="panel-subrule"></div>
+                <div class="panel-body">
+                  <div class="panel-num">02</div>
+                  <div>
+                    <div class="panel-word" data-decode data-panel-decode data-stagger="0.1">OPEN</div>
+                    <p class="panel-copy" data-decode data-panel-decode data-stagger="0.0125">
+                      FULL-STACK &amp; AI-INTEGRATED SYSTEMS.<br />SHIPPED END-TO-END WITH CLARITY &amp; INTENT.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="how-step" data-step="2">
+              <article class="offer-panel" data-panel="2">
+                <div class="panel-tag" data-decode data-panel-decode data-stagger="0.0125">/ ABOUT · CREDENTIALS</div>
+                <div class="panel-rule-row">
+                  <div class="slashes">
+                    <span class="slash filled"></span>
+                    <span class="slash filled"></span>
+                    <span class="slash filled"></span>
+                    <span class="slash"></span>
+                  </div>
+                </div>
+                <button type="button" class="panel-scroll-btn" data-next-step="3" data-hover-scramble>
+                  SCROLL DOWN
+                  <svg class="svg-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                    <path d="M8 2v11M4 9l4 4 4-4" />
+                  </svg>
+                </button>
+                <div class="panel-subrule"></div>
+                <div class="panel-body">
+                  <div class="panel-num">03</div>
+                  <div>
+                    <div class="panel-word" data-decode data-panel-decode data-stagger="0.1">1UP</div>
+                    <p class="panel-copy" data-decode data-panel-decode data-stagger="0.0125">
+                      9 VERIFIED CERTIFICATIONS ACROSS<br />AI, SOFTWARE SYSTEMS &amp; MODERN WEB.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="how-step" data-step="3">
+              <article class="offer-panel" data-panel="3">
+                <div class="panel-tag" data-decode data-panel-decode data-stagger="0.0125">/ ABOUT · PHILOSOPHY</div>
+                <div class="panel-rule-row">
+                  <div class="slashes">
+                    <span class="slash filled"></span>
+                    <span class="slash filled"></span>
+                    <span class="slash filled"></span>
+                    <span class="slash filled"></span>
+                  </div>
+                </div>
+                <button type="button" class="panel-scroll-btn" data-next-step="credits" data-hover-scramble>
+                  SCROLL DOWN
+                  <svg class="svg-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+                    <path d="M8 2v11M4 9l4 4 4-4" />
+                  </svg>
+                </button>
+                <div class="panel-subrule"></div>
+                <div class="panel-body">
+                  <div class="panel-num">04</div>
+                  <div>
+                    <div class="panel-word" data-decode data-panel-decode data-stagger="0.1">CRAFT</div>
+                    <p class="panel-copy" data-decode data-panel-decode data-stagger="0.0125">
+                      BRIDGING ALGORITHMIC DEPTH WITH<br />TACTILE 3D INTERFACES &amp; MOTION.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════ SECTION 3: SOURCE CREDITS ═══════════════════════════ -->
+      <section class="credits" id="credits">
+        <h2 class="credits-heading" id="creditsHeading" data-decode data-stagger="0.06">
+          SOURCE CREDITS
+        </h2>
+
+        <div class="marquee-shell" id="marqueeShell">
+          <div class="marquee-shift" id="marqueeShift">
+            <div class="marquee-track" id="marqueeTrackA">
+              <span class="marquee-item">FULL-STACK <span class="marquee-slash">/</span></span>
+              <span class="marquee-item">AI SYSTEMS <span class="marquee-slash">/</span></span>
+              <span class="marquee-item">WEBGL &amp; 3D <span class="marquee-slash">/</span></span>
+              <span class="marquee-item">UI/UX CRAFT <span class="marquee-slash">/</span></span>
+              <span class="marquee-item">ALGORITHMS <span class="marquee-slash">/</span></span>
+              <span class="marquee-item">BMSCE CSE &apos;28 <span class="marquee-slash">/</span></span>
+              <span class="marquee-item">CREATIVE TECH <span class="marquee-slash">/</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="carousel-wrap" id="carouselWrap" data-cursor-bubble-text="DRAG">
+          <div class="flickity-carousel" id="posterCarousel">
+            <div class="poster-cell">
+              <div class="poster-card poster-ram"></div>
+              <div class="poster-meta"><span>RESUMETRIC</span><span>AI RESUME ENGINE</span></div>
+            </div>
+            <div class="poster-cell">
+              <div class="poster-card poster-bit"></div>
+              <div class="poster-meta"><span>MEDFIND</span><span>MOBILE PHARMACY</span></div>
+            </div>
+            <div class="poster-cell">
+              <div class="poster-card poster-sig"></div>
+              <div class="poster-meta"><span>VIHAARA</span><span>TRAVEL DISCOVERY</span></div>
+            </div>
+            <div class="poster-cell">
+              <div class="poster-card poster-nul"></div>
+              <div class="poster-meta"><span>MEALMATRIX</span><span>SMART RECIPES</span></div>
+            </div>
+            <div class="poster-cell">
+              <div class="poster-card poster-ram"></div>
+              <div class="poster-meta"><span>SPATIAL UI</span><span>3D &amp; WEBGL</span></div>
+            </div>
+            <div class="poster-cell">
+              <div class="poster-card poster-bit"></div>
+              <div class="poster-meta"><span>SYSTEMS LAB</span><span>ALGORITHMS</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module">
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+      import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+      // Wait until deferred UMD scripts (gsap, Lenis, Flickity) are ready
+      const waitForGlobals = () =>
+        new Promise((resolve) => {
+          const check = () => {
+            if (window.gsap && window.ScrollTrigger && window.ScrambleTextPlugin && window.Lenis && window.Flickity) {
+              resolve();
+            } else {
+              requestAnimationFrame(check);
+            }
+          };
+          check();
+        });
+
+      await waitForGlobals();
+
+      const { gsap, ScrollTrigger, ScrambleTextPlugin, Lenis, Flickity } = window;
+      gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isTouch = window.matchMedia('(pointer: coarse)').matches;
+
+      // ─── 1. Viewport Rhythm & Scroll Reset ───
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      window.scrollTo(0, 0);
+
+      const setVh = () => {
+        document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
+      };
+      setVh();
+      window.addEventListener('resize', setVh, { passive: true });
+
+      // ─── 2. Text Splitting & Binary Scramble ───
+      function splitTextNode(el) {
+        const walk = (node) => {
+          if (node.nodeType === 3) {
+            const text = node.nodeValue || '';
+            if (!text.trim() && text !== ' ') return;
+            const frag = document.createDocumentFragment();
+            const parts = text.split(/(\s+)/);
+            for (const part of parts) {
+              if (!part) continue;
+              if (/^\s+$/.test(part)) {
+                frag.appendChild(document.createTextNode(' '));
+              } else {
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'w';
+                for (const ch of part) {
+                  const charSpan = document.createElement('span');
+                  charSpan.className = 'c';
+                  charSpan.dataset.o = ch;
+                  charSpan.textContent = ch;
+                  wordSpan.appendChild(charSpan);
+                }
+                frag.appendChild(wordSpan);
+              }
+            }
+            node.parentNode.replaceChild(frag, node);
+          } else if (node.nodeType === 1 && node.tagName.toLowerCase() !== 'svg' && node.tagName.toLowerCase() !== 'br') {
+            Array.from(node.childNodes).forEach(walk);
+          }
+        };
+        walk(el);
+      }
+
+      document.querySelectorAll('[data-decode], .menu-row').forEach(splitTextNode);
+
+      function decodeElement(el, opts = {}) {
+        const chars = el.querySelectorAll('.c');
+        if (!chars.length) return;
+        const stagger = opts.stagger ?? parseFloat(el.dataset.stagger || '0.025');
+        const duration = opts.duration ?? 0.3;
+        const revealDelay = opts.revealDelay ?? 0.2;
+
+        if (prefersReduced) {
+          gsap.set(chars, { opacity: 1 });
+          chars.forEach((c) => (c.textContent = c.dataset.o || c.textContent));
+          return;
+        }
+
+        gsap.set(chars, { opacity: 1, stagger });
+        gsap.to(chars, {
+          duration,
+          stagger,
+          scrambleText: {
+            text: '{original}',
+            speed: 0,
+            chars: '01',
+            tweenLength: false,
+            revealDelay,
+          },
+        });
+      }
+
+      // Hover re-decode
+      document.querySelectorAll('[data-hover-scramble]').forEach((el) => {
+        el.addEventListener('mouseenter', () => {
+          if (prefersReduced) return;
+          const chars = el.querySelectorAll('.c');
+          chars.forEach((c, idx) => {
+            setTimeout(() => {
+              gsap.to(c, {
+                duration: 0.3,
+                scrambleText: {
+                  text: c.dataset.o || c.textContent,
+                  speed: 0,
+                  chars: '01',
+                  tweenLength: false,
+                  revealDelay: 0.2,
+                },
+              });
+            }, idx * 20);
+          });
+        });
+      });
+
+      // ─── 3. Parent Portfolio Navigation Bridge ───
+      const navigatePortfolio = (page) => {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'portfolio:navigate', page }, '*');
+        }
+      };
+
+      document.querySelectorAll('[data-nav-page]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeMenu();
+          navigatePortfolio(btn.dataset.navPage);
+        });
+      });
+
+      // ─── 4. Smooth Scroll (Lenis + GSAP Ticker) ───
+      const easeInOutQuart = (x) =>
+        x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+
+      const lenis = new Lenis({ duration: 1 });
+      lenis.stop();
+      lenis.on('scroll', ScrollTrigger.update);
+
+      let lastScrollY = 0;
+      let scrollDir = 1;
+      lenis.on('scroll', ({ scroll }) => {
+        const d = scroll - lastScrollY;
+        if (Math.abs(d) > 0.5) {
+          scrollDir = d > 0 ? 1 : -1;
+          updateMarqueeDir(scrollDir);
+        }
+        lastScrollY = scroll;
+      });
+
+      gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+
+      // ─── 5. Fixed Nav & Hanging Menu Dropdown ───
+      const menuWrap = document.getElementById('menuWrap');
+      const menuTab = document.getElementById('menuTab');
+      const menuDropdown = document.getElementById('menuDropdown');
+      let menuOpen = false;
+      let menuTimer = null;
+
+      function openMenu() {
+        if (menuOpen) return;
+        menuOpen = true;
+        menuWrap.classList.add('is-open');
+        menuTab.setAttribute('aria-expanded', 'true');
+        const chars = menuDropdown.querySelectorAll('.c');
+        gsap.set(chars, { opacity: 0 });
+        clearTimeout(menuTimer);
+        menuTimer = setTimeout(() => {
+          chars.forEach((c, idx) => {
+            setTimeout(() => {
+              gsap.set(c, { opacity: 1 });
+              if (!prefersReduced) {
+                gsap.to(c, {
+                  duration: 0.3,
+                  scrambleText: {
+                    text: c.dataset.o || c.textContent,
+                    speed: 0,
+                    chars: '01',
+                    tweenLength: false,
+                    revealDelay: 0.2,
+                  },
+                });
+              }
+            }, idx * 20);
+          });
+        }, 400);
+      }
+
+      function closeMenu() {
+        if (!menuOpen) return;
+        menuOpen = false;
+        clearTimeout(menuTimer);
+        menuWrap.classList.remove('is-open');
+        menuTab.setAttribute('aria-expanded', 'false');
+      }
+
+      menuTab.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu()));
+      menuWrap.addEventListener('mouseenter', () => {
+        if (!isTouch) openMenu();
+      });
+      menuWrap.addEventListener('mouseleave', () => {
+        if (!isTouch) closeMenu();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
+      });
+
+      // ─── 6. Custom Cursor Bubble (native arrow always visible) ───
+      const cursorBubble = document.getElementById('cursorBubble');
+      const cursorBubbleText = document.getElementById('cursorBubbleText');
+      const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      const bubblePos = { x: mouse.x, y: mouse.y };
+      let isDraggingCarousel = false;
+
+      if (!isTouch) {
+        window.addEventListener(
+          'mousemove',
+          (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+          },
+          { passive: true }
+        );
+
+        gsap.ticker.add((_, deltaTime, frame, elapsed) => {
+          const deltaRatio = Math.min(deltaTime / 16.6667, 4);
+          const speed = isDraggingCarousel ? 0.75 : 0.15;
+          const dt = 1 - Math.pow(1 - speed, deltaRatio);
+          bubblePos.x += (mouse.x - bubblePos.x) * dt;
+          bubblePos.y += (mouse.y - bubblePos.y) * dt;
+          gsap.set(cursorBubble, { x: bubblePos.x, y: bubblePos.y });
+        });
+
+        document.querySelectorAll('[data-cursor-bubble-text]').forEach((target) => {
+          target.addEventListener('mouseenter', () => {
+            if (window.innerWidth <= 990) return;
+            const txt = target.dataset.cursorBubbleText || '';
+            cursorBubble.classList.add('is-visible');
+            if (prefersReduced) {
+              cursorBubbleText.textContent = txt;
+            } else {
+              gsap.to(cursorBubbleText, {
+                duration: 0.8,
+                delay: 0.4,
+                scrambleText: { text: txt, speed: 0.8, chars: '01' },
+              });
+            }
+          });
+          target.addEventListener('mouseleave', () => {
+            cursorBubble.classList.remove('is-visible');
+          });
+        });
+      }
+
+      // ─── 7. CRT Boot Text Positioning & Typing Loop ───
+      const crtBoot = document.getElementById('crtBoot');
+      const positionCrtBoot = () => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const s = Math.max(vw / 1920, vh / 1080);
+        const ox = (vw - 1920 * s) / 2;
+        const oy = (vh - 1080 * s) / 2;
+        crtBoot.style.left = `${ox + (790 + 30) * s}px`;
+        crtBoot.style.top = `${oy + (368 + 40) * s}px`;
+        crtBoot.style.fontSize = `${Math.max(7, 19 * s)}px`;
+      };
+      positionCrtBoot();
+      window.addEventListener('resize', positionCrtBoot, { passive: true });
+
+      let bootGen = 0;
+      const bootLines = [
+        'booting about_uma.sys...',
+        'loading cse_28 profile...',
+        'ready.',
+      ];
+
+      async function runCrtBoot() {
+        const myGen = ++bootGen;
+        crtBoot.innerHTML = '';
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+        if (prefersReduced) {
+          crtBoot.innerHTML =
+            bootLines.map((l) => `<span class="prompt">&gt;</span> ${l}`).join('\n') +
+            '<span class="crt-caret">_</span>';
+          return;
+        }
+
+        let built = '';
+        for (let i = 0; i < bootLines.length; i++) {
+          if (myGen !== bootGen) return;
+          built += (i > 0 ? '\n' : '') + '<span class="prompt">&gt;</span> ';
+          const line = bootLines[i];
+          for (let j = 0; j < line.length; j++) {
+            if (myGen !== bootGen) return;
+            built += line[j];
+            crtBoot.innerHTML = built + '<span class="crt-caret">_</span>';
+            await sleep(34);
+          }
+          await sleep(260);
+        }
+      }
+
+      // ─── 8. Hero Dive & Return State Machine ───
+      const homeHeader = document.getElementById('homeHeader');
+      const heroLoopWrap = document.getElementById('heroLoopWrap');
+      const heroLoopVideo = document.getElementById('heroLoopVideo');
+      const heroClickLayer = document.getElementById('heroClickLayer');
+      const diveWrapper = document.getElementById('diveWrapper');
+      const diveVideo = document.getElementById('diveVideo');
+      const returnVideo = document.getElementById('returnVideo');
+      const diveShade = document.getElementById('diveShade');
+      const heroLine1 = document.getElementById('heroLine1');
+      const heroLine2 = document.getElementById('heroLine2');
+      const heroCorner = document.getElementById('heroCorner');
+      const heroSkipBtn = document.getElementById('heroSkipBtn');
+      const heroHairline = document.getElementById('heroHairline');
+      const aboutStatement = document.getElementById('aboutStatement');
+
+      let heroState = 'loading'; // loading | idle | diving | stage | returning
+      let autoDiveTimer = null;
+      let stageReadyAt = 0;
+      let diveTimers = [];
+
+      const clearDiveTimers = () => {
+        diveTimers.forEach((id) => clearTimeout(id));
+        diveTimers = [];
+      };
+
+      const syncGlobalNav = (visible) => {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'portfolio:navVisibility', visible }, '*');
+        }
+      };
+
+      function startDive(immediateFastForward = false) {
+        if (heroState !== 'idle') return;
+        heroState = 'diving';
+        syncGlobalNav(false);
+        clearTimeout(autoDiveTimer);
+        clearDiveTimers();
+
+        heroClickLayer.style.display = 'none';
+        cursorBubble.classList.remove('is-visible');
+        gsap.set(aboutStatement.querySelectorAll('.c'), { opacity: 0 });
+
+        if (prefersReduced || immediateFastForward) {
+          finishDiveSkip();
+          return;
+        }
+
+        returnVideo.style.display = 'none';
+        diveVideo.style.display = 'block';
+        diveVideo.currentTime = 0;
+        diveVideo.play().catch(() => {});
+
+        gsap.set(diveShade, { opacity: 1 });
+        gsap.to(diveWrapper, {
+          opacity: 1,
+          duration: 0.45,
+          ease: 'sine.inOut',
+          onComplete: () => {
+            diveTimers.push(
+              setTimeout(() => {
+                heroLoopWrap.style.visibility = 'hidden';
+                heroLoopVideo.pause();
+              }, 600)
+            );
+          },
+        });
+        gsap.to(diveShade, { opacity: 0, duration: 1.8, delay: 0.35, ease: 'sine.inOut' });
+        gsap.to(crtBoot, { opacity: 0, duration: 0.35 });
+
+        gsap.to(heroLine1, { xPercent: -100, duration: 1.5, ease: 'power4.in' });
+        gsap.to(heroLine2, { xPercent: 100, duration: 1.5, ease: 'power4.in' });
+        gsap.to([heroCorner, heroHairline, heroSkipBtn], {
+          autoAlpha: 0,
+          duration: 1.5,
+          ease: 'power4.in',
+        });
+
+        const dur = Number.isFinite(diveVideo.duration) && diveVideo.duration > 1 ? diveVideo.duration : 6.16;
+        const decodeAt = Math.max(1200, (dur - 1.0) * 1000);
+
+        diveTimers.push(
+          setTimeout(() => {
+            if (heroState !== 'diving') return;
+            decodeElement(aboutStatement, { duration: 0.15, stagger: 0.015, revealDelay: 0.15 });
+            gsap.to(homeHeader, {
+              opacity: 0,
+              duration: 2,
+              delay: 0.5,
+              ease: 'none',
+              onComplete: () => {
+                homeHeader.style.display = 'none';
+                heroState = 'stage';
+                stageReadyAt = performance.now();
+              },
+            });
+            diveTimers.push(
+              setTimeout(() => {
+                lenis.start();
+              }, 1500)
+            );
+          }, decodeAt)
+        );
+      }
+
+      function fastForwardDive() {
+        if (heroState !== 'diving') return;
+        clearDiveTimers();
+        heroState = 'stage';
+        stageReadyAt = performance.now();
+        decodeElement(aboutStatement, { duration: 0.15, stagger: 0.01, revealDelay: 0.05 });
+        gsap.to(homeHeader, {
+          opacity: 0,
+          duration: 0.8,
+          ease: 'power2.inOut',
+          onComplete: () => {
+            homeHeader.style.display = 'none';
+            diveVideo.pause();
+            lenis.start();
+          },
+        });
+      }
+
+      function finishDiveSkip() {
+        clearTimeout(autoDiveTimer);
+        clearDiveTimers();
+        heroState = 'stage';
+        syncGlobalNav(false);
+        stageReadyAt = performance.now();
+        heroClickLayer.style.display = 'none';
+        cursorBubble.classList.remove('is-visible');
+        lenis.start();
+
+        gsap.to([heroLoopWrap, heroLine1, heroLine2, heroCorner, heroSkipBtn, heroHairline, crtBoot], {
+          autoAlpha: 0,
+          duration: 1,
+          ease: 'power4.inOut',
+        });
+        gsap.set(aboutStatement.querySelectorAll('.c'), { opacity: 1 });
+        gsap.fromTo(aboutStatement, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1, ease: 'power4.inOut' });
+
+        setTimeout(() => {
+          homeHeader.style.display = 'none';
+          gsap.set(homeHeader, { opacity: 0 });
+          heroLoopVideo.pause();
+        }, 1000);
+      }
+
+      function startReturnToHero() {
+        if (heroState !== 'stage') return;
+        if (performance.now() - stageReadyAt < 700) return;
+
+        heroState = 'returning';
+        clearDiveTimers();
+        lenis.stop();
+        window.scrollTo(0, 0);
+
+        homeHeader.style.display = 'block';
+        gsap.set(homeHeader, { opacity: 0 });
+        heroLoopWrap.style.visibility = 'visible';
+        gsap.set(heroLoopWrap, { autoAlpha: 1 });
+        heroLoopVideo.pause();
+        heroLoopVideo.currentTime = 0;
+
+        gsap.set(heroLine1, { xPercent: -100, autoAlpha: 1 });
+        gsap.set(heroLine2, { xPercent: 100, autoAlpha: 1 });
+        gsap.set([heroCorner, heroSkipBtn, heroHairline, crtBoot], { autoAlpha: 0 });
+
+        if (prefersReduced) {
+          gsap.set(diveWrapper, { opacity: 0 });
+          gsap.set([heroLine1, heroLine2], { xPercent: 0 });
+          gsap.set([heroCorner, heroSkipBtn, heroHairline, crtBoot], { autoAlpha: 1 });
+          gsap.to(homeHeader, {
+            opacity: 1,
+            duration: 0.6,
+            onComplete: () => {
+              heroClickLayer.style.display = 'block';
+              heroState = 'idle';
+              syncGlobalNav(true);
+            },
+          });
+          return;
+        }
+
+        diveVideo.style.display = 'none';
+        returnVideo.style.display = 'block';
+        gsap.set(diveWrapper, { opacity: 1 });
+        gsap.set(diveShade, { opacity: 0 });
+
+        returnVideo.currentTime = 1.0;
+        returnVideo.playbackRate = 1.4;
+        returnVideo.play().catch(() => {});
+
+        gsap.to(homeHeader, { opacity: 1, duration: 0.5, ease: 'sine.inOut' });
+
+        const dur = Number.isFinite(returnVideo.duration) && returnVideo.duration > 2 ? returnVideo.duration : 6.16;
+        const rd = (dur - 1.0) / 1.4;
+
+        diveTimers.push(
+          setTimeout(() => {
+            gsap.to(diveShade, { opacity: 1, duration: 1.6, ease: 'sine.inOut' });
+          }, Math.max(0, (rd - 1.7) * 1000))
+        );
+
+        diveTimers.push(
+          setTimeout(() => {
+            heroLoopVideo.play().catch(() => {});
+            gsap.to([heroLine1, heroLine2], { xPercent: 0, duration: 1.5, ease: 'power4.out' });
+            gsap.to([heroCorner, heroSkipBtn, heroHairline], { autoAlpha: 1, duration: 0.8 });
+            decodeElement(heroCorner, { stagger: 0.0125 });
+            gsap.to(crtBoot, { autoAlpha: 1, duration: 0.6 });
+            runCrtBoot();
+            heroClickLayer.style.display = 'block';
+            heroState = 'idle';
+            syncGlobalNav(true);
+          }, Math.max(0, (rd - 0.55) * 1000))
+        );
+
+        diveTimers.push(
+          setTimeout(() => {
+            gsap.to(diveWrapper, {
+              opacity: 0,
+              duration: 0.45,
+              ease: 'sine.inOut',
+              onComplete: () => {
+                returnVideo.pause();
+              },
+            });
+          }, Math.max(0, (rd - 0.45) * 1000))
+        );
+      }
+
+      heroClickLayer.addEventListener('click', () => startDive());
+      heroSkipBtn.addEventListener('click', () => finishDiveSkip());
+
+      // Wheel / Keyboard / Touch triggers for dive & return
+      window.addEventListener(
+        'wheel',
+        (e) => {
+          if (heroState === 'idle' && e.deltaY > 10) {
+            startDive();
+          } else if (heroState === 'diving' && diveVideo.currentTime > 3.2 && e.deltaY > 10) {
+            fastForwardDive();
+          } else if (heroState === 'stage' && window.scrollY <= 2 && e.deltaY < -10) {
+            startReturnToHero();
+          }
+        },
+        { passive: true }
+      );
+
+      let touchStartY = 0;
+      window.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      window.addEventListener(
+        'touchend',
+        (e) => {
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (heroState === 'idle' && dy < -30) {
+            startDive();
+          } else if (heroState === 'stage' && window.scrollY <= 2 && dy > 45) {
+            startReturnToHero();
+          }
+        },
+        { passive: true }
+      );
+
+      window.addEventListener('keydown', (e) => {
+        if (heroState === 'idle' && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          startDive();
+        } else if (
+          heroState === 'stage' &&
+          window.scrollY <= 2 &&
+          (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home')
+        ) {
+          startReturnToHero();
+        }
+      });
+
+      // Nav Anchor Helpers
+      function scrollToTarget(targetElOrY) {
+        closeMenu();
+        if (heroState === 'idle' || heroState === 'diving') {
+          finishDiveSkip();
+          setTimeout(() => {
+            lenis.scrollTo(targetElOrY, { duration: 1, easing: easeInOutQuart, force: true });
+          }, 150);
+        } else {
+          lenis.scrollTo(targetElOrY, { duration: 1, easing: easeInOutQuart, force: true });
+        }
+      }
+
+      document.getElementById('navTopBtn').addEventListener('click', () => {
+        closeMenu();
+        if (heroState === 'stage') {
+          if (window.scrollY <= 2) {
+            startReturnToHero();
+          } else {
+            lenis.scrollTo(0, {
+              duration: 1,
+              easing: easeInOutQuart,
+              force: true,
+              onComplete: () => startReturnToHero(),
+            });
+          }
+        }
+      });
+
+      document.getElementById('navExploreBtn').addEventListener('click', () => {
+        const how = document.getElementById('offer');
+        const y = how.getBoundingClientRect().top + window.scrollY + window.innerHeight;
+        scrollToTarget(y);
+      });
+
+      document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sel = btn.dataset.scrollTarget;
+          if (sel === '#offer') {
+            const how = document.getElementById('offer');
+            const y = how.getBoundingClientRect().top + window.scrollY + window.innerHeight;
+            scrollToTarget(y);
+          } else {
+            scrollToTarget(sel);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-next-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.nextStep;
+          if (next === 'credits') {
+            scrollToTarget('#credits');
+          } else {
+            const stepEl = document.querySelector(`.how-step[data-step="${next}"]`);
+            if (stepEl) scrollToTarget(stepEl);
+          }
+        });
+      });
+
+      // ─── 9. Loader Timeline (exact timings) ───
+      const loader = document.getElementById('loader');
+      const loaderInner = document.getElementById('loaderInner');
+      const loaderPct = document.getElementById('loaderPct');
+      const loaderBar = document.getElementById('loaderBar');
+      const loaderStatus = document.getElementById('loaderStatus');
+
+      for (let i = 0; i < 25; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'loader-seg';
+        loaderBar.appendChild(seg);
+      }
+      const segs = loaderBar.querySelectorAll('.loader-seg');
+
+      function startPageEnter() {
+        window.scrollTo(0, 0);
+        heroState = 'idle';
+
+        if (prefersReduced) {
+          document.querySelectorAll('[data-transition-scramble]').forEach((el) => decodeElement(el));
+          runCrtBoot();
+          setTimeout(() => startDive(true), 600);
+          return;
+        }
+
+        setTimeout(() => {
+          document.querySelectorAll('[data-transition-scramble]').forEach((el) => decodeElement(el));
+          setTimeout(() => runCrtBoot(), 700);
+        }, 500);
+
+        autoDiveTimer = setTimeout(() => {
+          if (heroState === 'idle') startDive();
+        }, 4300);
+      }
+
+      if (prefersReduced) {
+        gsap.to(loader, {
+          autoAlpha: 0,
+          duration: 0.2,
+          onComplete: () => {
+            loader.style.display = 'none';
+            startPageEnter();
+          },
+        });
+      } else {
+        const pctObj = { val: 0 };
+        const tl = gsap.timeline();
+        tl.to(loaderInner, { opacity: 1, duration: 0.5 }, 0)
+          .to(
+            pctObj,
+            {
+              val: 100,
+              duration: 2.2,
+              snap: { val: 1 },
+              onUpdate: () => {
+                loaderPct.textContent = `${Math.round(pctObj.val)}%`;
+              },
+            },
+            0.3
+          )
+          .set(segs, { opacity: 1, stagger: 0.075 }, 0.6)
+          .to(
+            loaderStatus,
+            {
+              duration: 0.8,
+              scrambleText: { text: 'Booting about dossier ...', speed: 0.8 },
+            },
+            1.6
+          )
+          .to(loaderInner, { scale: 0.5, duration: 1.4, ease: 'power4.in' }, 2.6)
+          .to(
+            loader,
+            {
+              autoAlpha: 0,
+              duration: 0.8,
+              ease: 'power2.inOut',
+              onStart: () => startPageEnter(),
+              onComplete: () => {
+                loader.style.display = 'none';
+              },
+            },
+            3.0
+          );
+      }
+
+      // ─── 10. Section 2: Responsive Desktop vs Mobile Panels (gsap.matchMedia) ───
+      const howWrap = document.getElementById('offer');
+      const aboutStatementWrap = document.getElementById('aboutStatementWrap');
+      const scene3dWrap = document.getElementById('scene3dWrap');
+      const mobileTrackShell = document.getElementById('mobileTrackShell');
+      const mobileTrack = document.getElementById('mobileTrack');
+      const panels = Array.from(document.querySelectorAll('.offer-panel'));
+      const steps = Array.from(document.querySelectorAll('.how-step'));
+
+      const decodedPanels = new Set();
+      function decodePanel(index) {
+        if (decodedPanels.has(index)) return;
+        decodedPanels.add(index);
+        panels[index]?.querySelectorAll('[data-panel-decode]').forEach((el) => decodeElement(el));
+      }
+
+      let isMobileLayout = false;
+      let mobileTrackPos = 0;
+
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 991px)', () => {
+        isMobileLayout = false;
+        // Ensure panels are inside their original desktop steps
+        panels.forEach((p, i) => {
+          if (p.parentElement !== steps[i]) steps[i].appendChild(p);
+        });
+        gsap.set(mobileTrack, { clearProps: 'transform' });
+
+        // Entry scrubbed timeline: panel 01 xPercent 110 -> 0, about blurs/scales, 3D xPercent -100 -> 0
+        gsap.set(panels[0], { xPercent: 110 });
+        gsap.set(scene3dWrap, { xPercent: -100 });
+
+        const entryTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: howWrap,
+            start: '0% 0%',
+            end: '0% -100%',
+            scrub: 0,
+          },
+        });
+        entryTl
+          .to(panels[0], { xPercent: 0, ease: 'power1.out', duration: 1 }, 0)
+          .to(
+            aboutStatementWrap,
+            { autoAlpha: 0, filter: 'blur(0.5em)', scale: 0.8, ease: 'none', duration: 0.75 },
+            0
+          )
+          .to(scene3dWrap, { xPercent: 0, ease: 'power1.out', duration: 1 }, 0);
+
+        // Decode each panel on scroll reach 90%
+        panels.forEach((panel, i) => {
+          ScrollTrigger.create({
+            trigger: steps[i],
+            start: '0% 90%',
+            once: true,
+            onEnter: () => decodePanel(i),
+          });
+        });
+
+        return () => {
+          gsap.set([panels[0], scene3dWrap, aboutStatementWrap], { clearProps: 'all' });
+        };
+      });
+
+      mm.add('(max-width: 990px)', () => {
+        isMobileLayout = true;
+        panels.forEach((p) => mobileTrack.appendChild(p));
+        gsap.set(mobileTrackShell, { yPercent: 100 });
+        gsap.set(scene3dWrap, { xPercent: -100 });
+
+        const entryTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: howWrap,
+            start: '0% 0%',
+            end: '0% -100%',
+            scrub: 0,
+          },
+        });
+        entryTl
+          .to(mobileTrackShell, { yPercent: 0, ease: 'power1.out', duration: 1 }, 0)
+          .to(
+            aboutStatementWrap,
+            { autoAlpha: 0, filter: 'blur(0.5em)', scale: 0.8, ease: 'none', duration: 0.75 },
+            0
+          )
+          .to(scene3dWrap, { xPercent: 0, ease: 'power1.out', duration: 1 }, 0);
+
+        return () => {
+          panels.forEach((p, i) => steps[i].appendChild(p));
+          gsap.set([mobileTrackShell, mobileTrack, scene3dWrap, aboutStatementWrap], {
+            clearProps: 'all',
+          });
+        };
+      });
+
+      // ─── 11. 3D Retro Computer (Three.js + GLB + Live Screen + Floppy + Coin) ───
+      const pcCanvas = document.getElementById('pc-canvas');
+      const renderer = new THREE.WebGLRenderer({
+        canvas: pcCanvas,
+        antialias: true,
+        alpha: true,
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environment = envTex;
+      scene.environmentIntensity = 0.55;
+
+      const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 30);
+
+      // Lights (exact spec)
+      const keyLight = new THREE.DirectionalLight(0xffe1c4, 2.4);
+      keyLight.position.set(-1.6, 2.4, 2.2);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xff8a3d, 2.2);
+      rimLight.position.set(2.2, 1.2, -1.8);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.DirectionalLight(0xff9d5c, 0.6);
+      fillLight.position.set(1.5, -0.4, 2);
+      scene.add(fillLight);
+
+      const ambLight = new THREE.AmbientLight(0x6b3a20, 0.6);
+      scene.add(ambLight);
+
+      const pcGroup = new THREE.Group();
+      pcGroup.rotation.order = 'YXZ';
+      scene.add(pcGroup);
+
+      const rawGroup = new THREE.Group();
+      rawGroup.position.set(0.004, -0.2985, -0.045);
+      pcGroup.add(rawGroup);
+
+      // Live 640x400 CRT Screen Canvas Texture
+      const screenCanvas = document.createElement('canvas');
+      screenCanvas.width = 640;
+      screenCanvas.height = 400;
+      const sctx = screenCanvas.getContext('2d');
+      const screenTex = new THREE.CanvasTexture(screenCanvas);
+      screenTex.colorSpace = THREE.SRGBColorSpace;
+      screenTex.anisotropy = 4;
+
+      const screenGeo = new THREE.PlaneGeometry(0.43, 0.252, 24, 16);
+      const posAttr = screenGeo.attributes.position;
+      const v0 = -0.01;
+      for (let i = 0; i < posAttr.count; i++) {
+        const u = posAttr.getX(i);
+        const v = posAttr.getY(i);
+        const z = 0.0958 - 0.66 * u * u - 0.87 * Math.pow(v + v0 + 0.028, 2) + 0.0035;
+        posAttr.setZ(i, z);
+      }
+      screenGeo.computeVertexNormals();
+
+      const screenMat = new THREE.MeshBasicMaterial({
+        map: screenTex,
+        transparent: true,
+        toneMapped: false,
+      });
+      const screenMesh = new THREE.Mesh(screenGeo, screenMat);
+      screenMesh.position.set(-0.004, 0.375, 0.145);
+      screenMesh.rotation.x = -0.199;
+      screenMesh.translateY(v0);
+      rawGroup.add(screenMesh);
+
+      const screenLight = new THREE.PointLight(0xff6a1a, 0.45, 1.4, 1.6);
+      screenLight.position.set(-0.004, 0.325, 0.35);
+      rawGroup.add(screenLight);
+
+      let screenMode = 'load'; // load | logo | coin
+      let glitchStrength = 0;
+
+      // Pixel-art coin sprite (14x13)
+      const coinSprite = [
+        '....XXXXXX....',
+        '..XXYYYYYYXX..',
+        '.XYYHHHHHHYYX.',
+        '.XYHYYYYYYHYX.',
+        'XYHYXXYYYYYHYX',
+        'XYHYXHYXYYYHYX',
+        'XYHYXXYYYYYHYX',
+        'XYHYXYYYYYYHYX',
+        'XYHYXYYYYYYHYX',
+        '.XYHYYYYYYHYX.',
+        '.XYYHHHHHHYYX.',
+        '..XXYYYYYYXX..',
+        '....XXXXXX....',
+      ];
+
+      function drawCrtScreen(t) {
+        const W = 640;
+        const H = 400;
+        sctx.clearRect(0, 0, W, H);
+        sctx.save();
+
+        // Rounded clip inset 6px, radius 46px
+        sctx.beginPath();
+        sctx.roundRect(6, 6, W - 12, H - 12, 46);
+        sctx.clip();
+
+        const bg = sctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, 340);
+        bg.addColorStop(0, '#4a1a06');
+        bg.addColorStop(1, '#120400');
+        sctx.fillStyle = bg;
+        sctx.fillRect(0, 0, W, H);
+
+        sctx.fillStyle = '#ffb36b';
+        sctx.shadowColor = '#ff5a10';
+        sctx.shadowBlur = 14;
+
+        if (screenMode === 'load') {
+          sctx.textAlign = 'left';
+          sctx.font = '700 42px "Sometype Mono", monospace';
+          sctx.fillText('> LOAD ABOUT', 104, 140);
+          sctx.fillText('> READY', 104, 200);
+          if (Math.floor(t * 2) % 2 === 0) {
+            sctx.fillRect(106, 228, 24, 8);
+          }
+          sctx.globalAlpha = 0.7;
+          sctx.font = '500 20px "Sometype Mono", monospace';
+          sctx.fillText('DSK UMA_2028  CSE OK', 106, 318);
+          sctx.globalAlpha = 1;
+        } else if (screenMode === 'logo') {
+          sctx.textAlign = 'center';
+          sctx.font = '700 62px "Sometype Mono", monospace';
+          sctx.fillText('UMAMAHESHWARI', W / 2, 205);
+          sctx.globalAlpha = 0.75;
+          sctx.font = '500 22px "Sometype Mono", monospace';
+          sctx.fillText("BMSCE · CSE '28  v1.0", W / 2, 252);
+          sctx.globalAlpha = 1;
+
+          // Four slanted 22x26 bars (shear -0.5)
+          for (let i = 0; i < 4; i++) {
+            sctx.save();
+            sctx.translate(W / 2 - 54 + i * 32, 300);
+            sctx.transform(1, 0, -0.5, 1, 0, 0);
+            sctx.fillRect(0, -13, 22, 26);
+            sctx.restore();
+          }
+        } else if (screenMode === 'coin') {
+          // Pixel flames (22 columns of 13px cells)
+          sctx.shadowBlur = 0;
+          const cols = 22;
+          const cell = 13;
+          const startX = (W - cols * cell) / 2;
+          for (let i = 0; i < cols; i++) {
+            const d = (i - (cols - 1) / 2) / ((cols - 1) / 2);
+            const hCells = Math.max(
+              0,
+              Math.round((1 - d * d) * (9 + 3 * Math.sin(9 * t + 1.7 * i) + 2 * Math.sin(13.3 * t + 0.6 * i)))
+            );
+            for (let r = 0; r < hCells; r++) {
+              sctx.fillStyle = r < 2 ? '#ffd27a' : r < 5 ? '#ff8a3d' : '#d8380c';
+              sctx.fillRect(startX + i * cell, H - 72 - r * cell, cell - 1, cell - 1);
+            }
+          }
+
+          // 14x13 Pixel Coin bobbing +-2px
+          const cSize = 12;
+          const bob = Math.sin(t * 5) * 2;
+          const ox = (W - 14 * cSize) / 2;
+          const oy = 110 + bob;
+          coinSprite.forEach((row, ry) => {
+            for (let rx = 0; rx < row.length; rx++) {
+              const ch = row[rx];
+              if (ch === '.') continue;
+              sctx.fillStyle = ch === 'X' ? '#c2500e' : ch === 'H' ? '#fff0c9' : '#ffb347';
+              sctx.fillRect(ox + rx * cSize, oy + ry * cSize, cSize, cSize);
+            }
+          });
+
+          sctx.fillStyle = '#ffb36b';
+          sctx.shadowColor = '#ff5a10';
+          sctx.shadowBlur = 14;
+          sctx.textAlign = 'center';
+          sctx.font = '700 26px "Sometype Mono", monospace';
+          sctx.fillText('1UP  CREDIT 01', W / 2, 352);
+        }
+
+        // Scrolling 1.6px dark scanlines every 4px
+        sctx.shadowBlur = 0;
+        sctx.fillStyle = 'rgba(0,0,0,0.28)';
+        const offset = (t * 30) % 4;
+        for (let y = offset; y < H; y += 4) {
+          sctx.fillRect(0, y, W, 1.6);
+        }
+
+        // Glitch bars on mode change
+        if (glitchStrength > 0.02) {
+          for (let g = 0; g < 10; g++) {
+            sctx.fillStyle = `rgba(255,138,61,${0.55 * glitchStrength})`;
+            sctx.fillRect(0, Math.random() * H, W, 4 + Math.random() * 14);
+          }
+          glitchStrength *= 0.9;
+        }
+
+        // Radial vignette to 60% black
+        const vig = sctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 340);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(0,0,0,0.6)');
+        sctx.fillStyle = vig;
+        sctx.fillRect(0, 0, W, H);
+
+        sctx.restore();
+        screenTex.needsUpdate = true;
+      }
+
+      // Code-built Floppy Disk
+      const floppyCanvas = document.createElement('canvas');
+      floppyCanvas.width = 256;
+      floppyCanvas.height = 256;
+      const fctx = floppyCanvas.getContext('2d');
+      fctx.fillStyle = '#1c1a19';
+      fctx.fillRect(0, 0, 256, 256);
+      // Grey metal shutter at top (rotated 180deg later so shutter leads into slot)
+      fctx.fillStyle = '#9e9992';
+      fctx.fillRect(68, 8, 120, 82);
+      fctx.fillStyle = '#1c1a19';
+      fctx.fillRect(142, 22, 26, 56);
+      // Orange label with cream header
+      fctx.fillStyle = '#ff8a3d';
+      fctx.fillRect(36, 114, 184, 128);
+      fctx.fillStyle = '#f2ede6';
+      fctx.fillRect(36, 114, 184, 34);
+      fctx.fillStyle = '#101010';
+      fctx.font = '700 18px "Sometype Mono", monospace';
+      fctx.fillText('UMAMAHESHWARI', 48, 137);
+      fctx.fillStyle = '#101010';
+      fctx.font = '700 20px "Sometype Mono", monospace';
+      fctx.fillText('ABOUT_01', 48, 182);
+      fctx.font = '500 16px "Sometype Mono", monospace';
+      fctx.fillText('CSE28  OPEN', 48, 214);
+
+      const floppyTex = new THREE.CanvasTexture(floppyCanvas);
+      floppyTex.colorSpace = THREE.SRGBColorSpace;
+      floppyTex.center.set(0.5, 0.5);
+      floppyTex.rotation = Math.PI;
+
+      const floppyBodyMat = new THREE.MeshStandardMaterial({ color: 0x1c1a19, roughness: 0.55 });
+      const floppyTopMat = new THREE.MeshStandardMaterial({ map: floppyTex, roughness: 0.5 });
+      const floppyMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.112, 0.0045, 0.116),
+        [floppyBodyMat, floppyBodyMat, floppyTopMat, floppyBodyMat, floppyBodyMat, floppyBodyMat]
+      );
+      rawGroup.add(floppyMesh);
+
+      // Gold Coin + Raycasted Coin Slot on Monitor Top
+      const coinMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.042, 0.042, 0.008, 32),
+        new THREE.MeshStandardMaterial({
+          color: 0xffc456,
+          metalness: 1,
+          roughness: 0.28,
+          emissive: 0x3a1200,
+        })
+      );
+      coinMesh.rotation.x = Math.PI / 2;
+      coinMesh.visible = false;
+      rawGroup.add(coinMesh);
+
+      let monitorTopY = 0.597;
+      const coinSlotGroup = new THREE.Group();
+      const slotBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, 0.004, 0.03),
+        new THREE.MeshStandardMaterial({ color: 0x8d877f, roughness: 0.5 })
+      );
+      const slotHole = new THREE.Mesh(
+        new THREE.BoxGeometry(0.092, 0.005, 0.011),
+        new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9 })
+      );
+      coinSlotGroup.add(slotBezel, slotHole);
+      coinSlotGroup.position.set(-0.02, monitorTopY, -0.12);
+      rawGroup.add(coinSlotGroup);
+
+      // Load GLB Retro Computer
+      const loader3d = new GLTFLoader();
+      loader3d.setMeshoptDecoder(MeshoptDecoder);
+      loader3d.load(
+        'https://cdn.jsdelivr.net/gh/MahumSamar/crt-dive-studio-model@v1/pc.glb',
+        (gltf) => {
+          const model = gltf.scene;
+          rawGroup.add(model);
+
+          // Downward raycast at (-0.02, 1, -0.12) to find exact top surface for coin slot
+          model.updateMatrixWorld(true);
+          const raycaster = new THREE.Raycaster(
+            new THREE.Vector3(-0.02, 1.0, -0.12),
+            new THREE.Vector3(0, -1, 0)
+          );
+          const hits = raycaster.intersectObject(model, true);
+          if (hits.length) {
+            monitorTopY = hits[0].point.y - rawGroup.position.y;
+            coinSlotGroup.position.set(-0.02, monitorTopY + 0.002, -0.12);
+          }
+        },
+        undefined,
+        () => {
+          // Graceful silent fallback if offline
+        }
+      );
+
+      const resize3d = () => {
+        const w = scene3dWrap.clientWidth || 1;
+        const h = scene3dWrap.clientHeight || 1;
+        const aspect = w / h;
+        renderer.setSize(w, h, false);
+        camera.aspect = aspect;
+        const mobile = window.innerWidth <= 990;
+        const dist = mobile ? (aspect >= 1 ? 2.75 : 3.0) : aspect < 0.75 ? 3.45 : 3.05;
+        camera.position.set(0, 0.34 * dist, dist);
+        camera.lookAt(0, mobile ? -0.02 : -0.03, 0);
+        camera.updateProjectionMatrix();
+      };
+      resize3d();
+      window.addEventListener('resize', resize3d, { passive: true });
+
+      // Pause 3D render when stage is off screen
+      let stageVisible = true;
+      const stageObs = new IntersectionObserver(
+        (entries) => {
+          stageVisible = entries[0]?.isIntersecting ?? true;
+        },
+        { threshold: 0.01 }
+      );
+      stageObs.observe(document.getElementById('stageWrap'));
+
+      // Keyframe interpolation
+      const keys = [
+        { p: 0, rotY: -0.78, rotX: 0.16, y: 0, scale: 0.94 },
+        { p: 1, rotY: -0.55, rotX: 0.2, y: 0, scale: 1.0 },
+        { p: 2, rotY: 0.38, rotX: 0.12, y: 0, scale: 1.0 },
+        { p: 3, rotY: -0.22, rotX: 0.42, y: -0.02, scale: 1.0 },
+        { p: 4.6, rotY: -1.05, rotX: 0.18, y: 0.2, scale: 0.96 },
+      ];
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const smoothstep = (v) => v * v * (3 - 2 * v);
+
+      function sampleState(P) {
+        if (P <= keys[0].p) return keys[0];
+        if (P >= keys[keys.length - 1].p) return keys[keys.length - 1];
+        for (let i = 0; i < keys.length - 1; i++) {
+          const a = keys[i];
+          const b = keys[i + 1];
+          if (P >= a.p && P <= b.p) {
+            const t = smoothstep((P - a.p) / (b.p - a.p));
+            return {
+              rotY: a.rotY + (b.rotY - a.rotY) * t,
+              rotX: a.rotX + (b.rotX - a.rotX) * t,
+              y: a.y + (b.y - a.y) * t,
+              scale: a.scale + (b.scale - a.scale) * t,
+            };
+          }
+        }
+        return keys[0];
+      }
+
+      const cur = { rotY: -0.78, rotX: 0.16, y: 0, scale: 0.94, floppy: 0, coin: 0 };
+      let last3dTime = performance.now();
+      let lastScreenRedraw = 0;
+
+      function animate3d(now) {
+        requestAnimationFrame(animate3d);
+        if (!stageVisible) return;
+
+        const dt = Math.min(now - last3dTime, 50);
+        last3dTime = now;
+        const t = now / 1000;
+
+        const P = -howWrap.getBoundingClientRect().top / Math.max(1, window.innerHeight);
+        const target = sampleState(P);
+
+        // Floppy progress: 0 until P 0.55, 0.5 by P 1, 1.0 by P 1.6
+        let targetFloppy = 0;
+        if (P > 0.55 && P <= 1.0) {
+          targetFloppy = ((P - 0.55) / 0.45) * 0.5;
+        } else if (P > 1.0) {
+          targetFloppy = 0.5 + clamp01((P - 1.0) / 0.6) * 0.5;
+        }
+
+        // Coin progress: P 2.35 -> 3.0
+        const targetCoin = clamp01((P - 2.35) / 0.65);
+
+        // Screen mode transitions
+        const nextMode = P >= 2.6 ? 'coin' : P >= 1.55 ? 'logo' : 'load';
+        if (nextMode !== screenMode) {
+          screenMode = nextMode;
+          glitchStrength = 1;
+        }
+
+        // Frame-rate-independent damping
+        const k = 1 - Math.pow(1 - 0.085, dt / 16.7);
+        const kFast = Math.min(1, k * 1.3);
+
+        cur.rotY += (target.rotY - cur.rotY) * k;
+        cur.rotX += (target.rotX - cur.rotX) * k;
+        cur.y += (target.y - cur.y) * k;
+        cur.scale += (target.scale - cur.scale) * k;
+        cur.floppy += (targetFloppy - cur.floppy) * kFast;
+        cur.coin += (targetCoin - cur.coin) * kFast;
+
+        const idleY = prefersReduced ? 0 : 0.012 * Math.sin(1.4 * t);
+        const idleZ = prefersReduced ? 0 : 0.012 * Math.sin(0.9 * t);
+
+        pcGroup.rotation.set(cur.rotX, cur.rotY, idleZ);
+        pcGroup.position.set(0, cur.y + idleY, 0);
+        pcGroup.scale.setScalar(cur.scale);
+
+        // Floppy transform
+        const f = cur.floppy;
+        const h = 1 - clamp01(2 * f);
+        const ins = clamp01(2 * (f - 0.5));
+        floppyMesh.visible = ins < 0.98;
+        floppyMesh.position.set(
+          0.205,
+          0.054 + 0.13 * h + (prefersReduced ? 0 : 0.008 * Math.sin(2 * t) * h),
+          0.43 + 0.058 + 0.16 * h - 0.136 * ins
+        );
+        floppyMesh.rotation.set(0.55 * h, -0.35 * h, 0.12 * h);
+
+        // Coin transform
+        const c = cur.coin;
+        coinMesh.visible = c > 0.01 && c < 0.99;
+        coinMesh.position.set(-0.02, monitorTopY + 0.3 * (1 - c * c), -0.12);
+        coinMesh.rotation.y = 6 * (1 - c);
+
+        // Screen point light flicker + glitch boost
+        screenLight.intensity = 0.45 + 0.1 * Math.sin(7 * t) + glitchStrength * 0.6;
+
+        // Redraw CRT canvas ~24fps
+        if (now - lastScreenRedraw > 42) {
+          lastScreenRedraw = now;
+          drawCrtScreen(t);
+        }
+
+        // Mobile horizontal sliding panels track
+        if (isMobileLayout) {
+          const seg = Math.floor(P - 1);
+          const frac = P - 1 - seg;
+          const rawTarget = Math.max(0, Math.min(3, seg + smoothstep(clamp01((frac - 0.18) / 0.64))));
+          const mk = 1 - Math.pow(0.88, dt / 16.7);
+          mobileTrackPos += (rawTarget - mobileTrackPos) * mk;
+          mobileTrack.style.transform = `translate3d(${-mobileTrackPos * 100}%, 0, 0)`;
+          const activeIdx = Math.max(0, Math.min(3, Math.round(mobileTrackPos)));
+          if (P >= 0.4) decodePanel(activeIdx);
+        }
+
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(animate3d);
+
+      // ─── 12. Section 3: Source Credits (Heading, Marquee, 3D Flickity Carousel) ───
+      ScrollTrigger.create({
+        trigger: '#creditsHeading',
+        start: '0% 90%',
+        once: true,
+        onEnter: () => decodeElement(document.getElementById('creditsHeading'), { stagger: 0.06 }),
+      });
+
+      // Direction-flipping marquee
+      const marqueeShift = document.getElementById('marqueeShift');
+      const marqueeTrackA = document.getElementById('marqueeTrackA');
+      const marqueeTrackB = marqueeTrackA.cloneNode(true);
+      marqueeTrackB.removeAttribute('id');
+      marqueeShift.appendChild(marqueeTrackB);
+
+      const tracks = [marqueeTrackA, marqueeTrackB];
+      let marqueeTween = null;
+
+      function buildMarquee() {
+        if (marqueeTween) marqueeTween.kill();
+        const contentW = marqueeTrackA.getBoundingClientRect().width || window.innerWidth;
+        const winW = window.innerWidth || 1;
+        let dur = 22 * (contentW / winW);
+        if (winW <= 540) dur *= 0.25;
+        else if (winW <= 1024) dur *= 0.5;
+
+        gsap.set(tracks, { xPercent: 50 });
+        marqueeTween = gsap.to(tracks, {
+          xPercent: -100,
+          duration: Math.max(4, dur),
+          ease: 'none',
+          repeat: -1,
+          paused: true,
+        });
+        marqueeTween.totalProgress(0.5);
+      }
+      buildMarquee();
+      window.addEventListener('resize', buildMarquee, { passive: true });
+
+      function updateMarqueeDir(dir) {
+        if (marqueeTween) marqueeTween.timeScale(dir);
+      }
+
+      ScrollTrigger.create({
+        trigger: '#marqueeShell',
+        start: 'top bottom',
+        end: 'bottom top',
+        onEnter: () => marqueeTween && marqueeTween.play(),
+        onEnterBack: () => marqueeTween && marqueeTween.play(),
+        onLeave: () => marqueeTween && marqueeTween.pause(),
+        onLeaveBack: () => marqueeTween && marqueeTween.pause(),
+      });
+
+      gsap.fromTo(
+        marqueeShift,
+        { x: '10vw' },
+        {
+          x: '-10vw',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#marqueeShell',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0,
+          },
+        }
+      );
+
+      // Flickity 3D Poster Carousel + flickity-transformer port
+      const carouselEl = document.getElementById('posterCarousel');
+      const flkty = new Flickity(carouselEl, {
+        watchCSS: true,
+        contain: false,
+        wrapAround: false,
+        dragThreshold: 10,
+        prevNextButtons: false,
+        pageDots: false,
+        cellAlign: 'center',
+        selectedAttraction: 0.015,
+        friction: 0.25,
+        percentPosition: true,
+        initialIndex: 1,
+      });
+
+      function mapPiecewise(val, W, outMin, outMid, outMax) {
+        const clamped = Math.max(-W, Math.min(W, val));
+        if (clamped <= 0) {
+          const t = (clamped + W) / W;
+          return outMin + (outMid - outMin) * t;
+        }
+        const t = clamped / W;
+        return outMid + (outMax - outMid) * t;
+      }
+
+      function applyCarouselTransforms() {
+        const W = window.innerWidth || 1;
+        flkty.slides.forEach((slide, i) => {
+          const cellEl = flkty.cells[i]?.element;
+          if (!cellEl) return;
+          const x = flkty.x < 0 ? slide.target - Math.abs(flkty.x) : slide.target + flkty.x;
+          const s = mapPiecewise(x, W, 0.5, 1, 0.5);
+          const r = mapPiecewise(x, W, -45, 0, 45);
+          cellEl.style.transform = `scale(${s}) perspective(${W}px) rotateY(${r}deg)`;
+        });
+      }
+
+      flkty.on('scroll', applyCarouselTransforms);
+      flkty.on('dragStart', () => (isDraggingCarousel = true));
+      flkty.on('dragEnd', () => (isDraggingCarousel = false));
+      flkty.on('staticClick', (_, __, ___, cellIndex) => {
+        if (typeof cellIndex === 'number') flkty.select(cellIndex);
+      });
+      window.addEventListener('resize', applyCarouselTransforms, { passive: true });
+      applyCarouselTransforms();
+
+      // Wheel over posters: max 1 switch every 0.5s, 1 queued step, pass-through at ends
+      let wheelCooldown = false;
+      let queuedDir = 0;
+
+      function stepCarousel(dir) {
+        const nextIdx = flkty.selectedIndex + dir;
+        if (nextIdx < 0 || nextIdx >= flkty.slides.length) return false;
+        flkty.select(nextIdx);
+        wheelCooldown = true;
+        setTimeout(() => {
+          wheelCooldown = false;
+          if (queuedDir !== 0) {
+            const q = queuedDir;
+            queuedDir = 0;
+            stepCarousel(q);
+          }
+        }, 500);
+        return true;
+      }
+
+      document.getElementById('carouselWrap').addEventListener(
+        'wheel',
+        (e) => {
+          if (Math.abs(e.deltaY) < 8) return;
+          const dir = e.deltaY > 0 ? 1 : -1;
+          const atStart = flkty.selectedIndex === 0 && dir < 0;
+          const atEnd = flkty.selectedIndex === flkty.slides.length - 1 && dir > 0;
+          if (atStart || atEnd) return; // pass through to page scroll
+
+          e.preventDefault();
+          e.stopPropagation();
+          if (wheelCooldown) {
+            queuedDir = dir;
+          } else {
+            stepCarousel(dir);
+          }
+        },
+        { passive: false }
+      );
+    </script>
+  </body>
+</html>

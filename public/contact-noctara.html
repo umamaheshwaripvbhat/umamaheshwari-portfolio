@@ -1,0 +1,1842 @@
+<!doctype html>
+<html lang="en" class="js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Umamaheshwari — Contact Studio</title>
+    <meta
+      name="description"
+      content="Connect with Umamaheshwari PV Bhat via Email or GitHub."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Caveat+Brush&family=Anton&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      @property --mt {
+        syntax: '<length>';
+        inherits: true;
+        initial-value: 0px;
+      }
+      @property --m0 {
+        syntax: '<length>';
+        inherits: true;
+        initial-value: 0px;
+      }
+      @property --mb {
+        syntax: '<length>';
+        inherits: true;
+        initial-value: 0px;
+      }
+      @property --ms {
+        syntax: '<length>';
+        inherits: true;
+        initial-value: 0px;
+      }
+
+      :root {
+        --stage-900: #141415;
+        --stage-800: #47484d;
+        --stage-700: #47484d;
+        --accent: #d9d8dc;
+        --ink: #0d0f0e;
+        --hint-ink: #ffffff;
+        --desc-ink: #ffffff;
+        --nav-ink: #18181b;
+        --logo-ink: #ffffff;
+        --n: 1px;
+        --glide: 1.6s;
+        --mbs: 0.2;
+        --th: 160px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--stage-900);
+        color: var(--ink);
+        font-family: 'Inter Tight', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+
+      .js .pre {
+        opacity: 0;
+      }
+
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      /* ═══════════════════════ STAGE & PHOTOGRAPHIC FRAME ═══════════════════════ */
+      .stage {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: linear-gradient(
+          180deg,
+          #151516 0%,
+          #413f43 33%,
+          #77757b 55%,
+          #aba6af 78%,
+          #c6c2ca 100%
+        );
+      }
+
+      .frame {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1440px;
+        height: 810px;
+        transform-origin: 0 0;
+        --m0: 0px;
+        --mt: 0px;
+        --mb: 0px;
+        --ms: 0px;
+      }
+      .frame.glide {
+        transition:
+          transform var(--glide) cubic-bezier(0.65, 0, 0.35, 1),
+          --m0 var(--glide) cubic-bezier(0.65, 0, 0.35, 1),
+          --mt var(--glide) cubic-bezier(0.65, 0, 0.35, 1),
+          --mb var(--glide) cubic-bezier(0.65, 0, 0.35, 1),
+          --ms var(--glide) cubic-bezier(0.65, 0, 0.35, 1);
+      }
+
+      .frame.d-fade.m-case {
+        --m0: 0px;
+        --mt: 110px;
+        --mb: 60px;
+        --ms: 170px;
+      }
+      .frame.m-fade {
+        --m0: 0px;
+        --mt: 190px;
+        --mb: 0px;
+        --ms: 140px;
+      }
+      .frame.m-fade.m-case {
+        --m0: 48px;
+        --mt: 40px;
+        --mb: 70px;
+        --ms: 140px;
+      }
+
+      .masked-layer {
+        -webkit-mask-image:
+          linear-gradient(
+            180deg,
+            transparent calc(var(--o, 0px) + var(--m0)),
+            rgba(0, 0, 0, 0.35) calc(var(--o, 0px) + var(--m0) + var(--mt) * 0.37),
+            #000 calc(var(--o, 0px) + var(--m0) + var(--mt)),
+            #000 calc(100% - var(--ob, 0px) - var(--mb)),
+            transparent calc(100% - var(--ob, 0px))
+          ),
+          linear-gradient(
+            90deg,
+            transparent 0,
+            #000 var(--ms),
+            #000 calc(100% - var(--ms)),
+            transparent 100%
+          );
+        mask-image:
+          linear-gradient(
+            180deg,
+            transparent calc(var(--o, 0px) + var(--m0)),
+            rgba(0, 0, 0, 0.35) calc(var(--o, 0px) + var(--m0) + var(--mt) * 0.37),
+            #000 calc(var(--o, 0px) + var(--m0) + var(--mt)),
+            #000 calc(100% - var(--ob, 0px) - var(--mb)),
+            transparent calc(100% - var(--ob, 0px))
+          ),
+          linear-gradient(
+            90deg,
+            transparent 0,
+            #000 var(--ms),
+            #000 calc(100% - var(--ms)),
+            transparent 100%
+          );
+        -webkit-mask-composite: source-in;
+        mask-composite: intersect;
+      }
+
+      .plate {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1440px;
+        height: 810px;
+        object-fit: cover;
+        --o: 0px;
+        --ob: 0px;
+        transform-origin: 79% 77%;
+        pointer-events: none;
+      }
+
+      /* Ultra-light atmospheric edge vignette (keeps face & NYC sunset vivid) */
+      .hero-shade {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(
+          180deg,
+          rgba(10, 10, 14, 0.26) 0%,
+          rgba(10, 10, 14, 0) 20%,
+          rgba(10, 10, 14, 0) 78%,
+          rgba(10, 10, 14, 0.34) 100%
+        );
+      }
+
+      /* Translucent Liquid-Glass Wordmark (carved crystal look, darkened crisp outline, cleanly masked off face) */
+      .wm {
+        position: absolute;
+        left: 0;
+        top: 12px;
+        width: 1440px;
+        height: 230px;
+        z-index: 3;
+        overflow: visible;
+        pointer-events: none;
+        filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.42));
+      }
+
+      .cut,
+      .cs-desk,
+      .trans {
+        display: none !important;
+      }
+
+      /* Lanyard Badge (z 5) */
+      .badge {
+        position: absolute;
+        left: 986px;
+        top: -165px;
+        width: 582px;
+        height: 1030px;
+        z-index: 5;
+        transform-origin: 288px 0;
+        pointer-events: none;
+      }
+      .badge > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+      }
+      .badge .card {
+        position: absolute;
+        left: 172px;
+        top: 536px;
+        width: 238px;
+        height: 392px;
+        padding: 20px 16px 0 16px;
+        color: #141615;
+        font-family: 'Inter Tight', sans-serif;
+      }
+      .badge .card h4 {
+        font-size: 28px;
+        line-height: 0.95;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      .badge .card .yr {
+        position: absolute;
+        right: 16px;
+        top: 62px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .badge .card .role {
+        margin-top: 12px;
+        padding-top: 5px;
+        border-top: 1px solid #222;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+      .badge .card .ph {
+        width: 92px;
+        height: 112px;
+        margin: 12px auto;
+        border-radius: 6px;
+        background-color: #dfe4e1;
+        background-size: cover;
+        background-position: center 22%;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      }
+      .badge .card .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        font-size: 8.5px;
+        font-weight: 700;
+        padding: 6px 0 3px;
+        border-bottom: 1.5px dotted #333;
+        gap: 6px;
+      }
+      .badge .card .row b {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 148px;
+      }
+      .badge .hit {
+        position: absolute;
+        left: 160px;
+        top: 470px;
+        width: 262px;
+        height: 440px;
+        pointer-events: auto;
+        cursor: grab;
+      }
+
+      /* Handwriting Liquid-Glass Accent (z 6, positioned cleanly on left away from face) */
+      .script {
+        position: absolute;
+        top: 162px;
+        left: 52px;
+        z-index: 6;
+        font-family: 'Caveat Brush', cursive;
+        font-size: 74px;
+        line-height: 1;
+        color: rgba(255, 255, 255, 0.54);
+        -webkit-text-stroke: 1.1px rgba(255, 255, 255, 0.62);
+        letter-spacing: -0.5px;
+        transform: rotate(-7deg);
+        transform-origin: 0 50%;
+        text-shadow:
+          0 2px 18px rgba(255, 255, 255, 0.26),
+          0 4px 20px rgba(0, 0, 0, 0.22);
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      /* Dive Video (z 6) */
+      .trans {
+        position: absolute;
+        inset: 0;
+        width: 1440px;
+        height: 810px;
+        object-fit: cover;
+        z-index: 6;
+        opacity: 0;
+        --o: 0px;
+        --ob: 0px;
+        pointer-events: none;
+      }
+
+      /* Case Plate (z 7) */
+      .caseplate {
+        position: absolute;
+        left: 0;
+        top: -105.47px;
+        width: 1440px;
+        height: 956.25px;
+        z-index: 7;
+        opacity: 0;
+        --o: 105.47px;
+        --ob: 40.78px;
+        pointer-events: none;
+      }
+
+      /* Laptop Screen (z 8) — Interactive Email & GitHub Slides */
+      .screen {
+        position: absolute;
+        left: 272.8px;
+        top: 102.7px;
+        width: 894.4px;
+        height: 604.7px;
+        border-radius: 4px;
+        background: #07080d;
+        overflow: hidden;
+        z-index: 9;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.is-case .screen {
+        pointer-events: auto;
+      }
+      .screen::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        background: linear-gradient(118deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 36%);
+        pointer-events: none;
+      }
+      .screen .flash {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        background: #ffffff;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* Custom Interactive Laptop Contact Slides */
+      .lap-slide {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 36px 52px 34px;
+        background:
+          radial-gradient(circle at 50% 0%, rgba(120, 155, 255, 0.14), transparent 58%),
+          linear-gradient(180deg, #0b0d14 0%, #05060a 100%);
+        color: #f4f5f8;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(24px) scale(0.985);
+        transition:
+          opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+          transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .lap-slide.is-active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+      }
+      .lap-slide.is-github {
+        background:
+          radial-gradient(circle at 50% 0%, rgba(88, 198, 255, 0.16), transparent 58%),
+          linear-gradient(180deg, #090d14 0%, #04060a 100%);
+      }
+      .lap-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        padding-bottom: 18px;
+      }
+      .lap-dots {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .lap-dots i {
+        display: block;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .lap-dots i:nth-child(1) { background: #ff5f57; }
+      .lap-dots i:nth-child(2) { background: #febc2e; }
+      .lap-dots i:nth-child(3) { background: #28c840; }
+      .lap-step {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(244, 245, 248, 0.56);
+      }
+      .lap-body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 20px;
+        padding: 12px 0;
+      }
+      .lap-icon-wrap {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        color: #ffffff;
+      }
+      .lap-icon-wrap svg {
+        width: 34px;
+        height: 34px;
+      }
+      .lap-eyebrow {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.55);
+      }
+      .lap-value {
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        line-height: 1.15;
+        user-select: text;
+        word-break: break-word;
+      }
+      .lap-sub {
+        font-size: 17px;
+        font-weight: 400;
+        color: rgba(244, 245, 248, 0.65);
+        max-width: 580px;
+        line-height: 1.45;
+      }
+      .lap-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 8px;
+      }
+      .lap-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 28px;
+        border-radius: 999px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      }
+      .lap-btn.is-primary {
+        background: #ffffff;
+        color: #090a0f;
+      }
+      .lap-btn.is-primary:hover {
+        transform: translateY(-2px);
+        background: #e6ecff;
+      }
+      .lap-btn.is-ghost {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+      }
+      .lap-btn.is-ghost:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.5);
+      }
+      .lap-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 16px;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(244, 245, 248, 0.5);
+      }
+      .lap-footer strong {
+        color: #ffffff;
+      }
+
+      /* Hide overlapping outer ticket/desc cards so laptop screen stays clean & unobstructed */
+      .ticket,
+      .desc {
+        display: none !important;
+      }
+
+      /* ═══════════════════════ VIEWPORT-PINNED UI (z 20) ═══════════════════════ */
+      .ui {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+      }
+      .ui button,
+      .ui a {
+        pointer-events: auto;
+      }
+
+      /* Existing top tags, center logo & bottom strip removed — unified GlobalTopNav renders in parent App */
+      .tag,
+      .center-logo,
+      .portfolio-strip {
+        display: none !important;
+      }
+
+      /* White Tilted Nav Tags */
+      .tag {
+        position: absolute;
+        height: calc(37 * var(--n));
+        padding: 0 calc(18 * var(--n));
+        background: #ffffff;
+        color: var(--ink);
+        font-weight: 650;
+        font-size: calc(16.5 * var(--n));
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow:
+          0 calc(3 * var(--n)) 0 rgba(0, 0, 0, 0.18),
+          0 calc(6 * var(--n)) calc(14 * var(--n)) rgba(0, 0, 0, 0.18);
+        transition:
+          transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .tag:hover {
+        transform: translateY(calc(-2 * var(--n))) rotate(-1.5deg);
+        box-shadow:
+          0 calc(5 * var(--n)) 0 rgba(0, 0, 0, 0.22),
+          0 calc(10 * var(--n)) calc(18 * var(--n)) rgba(0, 0, 0, 0.2);
+      }
+      .tag:active {
+        transform: translateY(calc(1 * var(--n)));
+        box-shadow: 0 calc(1 * var(--n)) 0 rgba(0, 0, 0, 0.18);
+      }
+
+      .t1 { left: calc(30 * var(--n)); top: calc(7 * var(--n)); }
+      .t2 { left: calc(186 * var(--n)); top: calc(7 * var(--n)); }
+      .t3 { right: calc(210 * var(--n)); top: calc(7 * var(--n)); }
+      .t4 { right: calc(32 * var(--n)); top: calc(7 * var(--n)); }
+
+      /* Center Logo (Case Mode) */
+      .center-logo {
+        position: absolute;
+        left: 50%;
+        top: calc(14 * var(--n));
+        transform: translateX(-50%);
+        color: var(--logo-ink);
+        font-weight: 600;
+        font-size: calc(19 * var(--n));
+        letter-spacing: 0.14em;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+      body.is-case .center-logo {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* Quick Portfolio Nav Strip (bottom-left, high-contrast frosted pill) */
+      .portfolio-strip {
+        position: absolute;
+        left: calc(24 * var(--n));
+        bottom: calc(18 * var(--n));
+        display: flex;
+        align-items: center;
+        gap: calc(10 * var(--n));
+        padding: calc(7 * var(--n)) calc(14 * var(--n));
+        border-radius: 999px;
+        background: rgba(16, 17, 22, 0.72);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-size: max(11px, calc(12 * var(--n)));
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(244, 245, 248, 0.78);
+      }
+      .portfolio-strip button {
+        transition: color 0.2s ease, opacity 0.2s ease;
+      }
+      .portfolio-strip button:hover {
+        color: #ffffff;
+      }
+
+      /* Scroll Hint */
+      .hint {
+        position: absolute;
+        left: 50%;
+        bottom: calc(22 * var(--n));
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: calc(8 * var(--n));
+        color: var(--hint-ink);
+        font-size: calc(12 * var(--n));
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        opacity: 0.85;
+      }
+      .hint-line {
+        position: relative;
+        width: calc(1.5 * var(--n));
+        height: calc(22 * var(--n));
+        background: color-mix(in srgb, currentColor 35%, transparent);
+        overflow: hidden;
+      }
+      .hint-line::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: -40%;
+        width: 100%;
+        height: 40%;
+        background: currentColor;
+        animation: drip 1.6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+      }
+      @keyframes drip {
+        to { top: 100%; }
+      }
+      body.is-case .hint,
+      body.busy .hint {
+        visibility: hidden;
+      }
+
+      /* Case Ticket (top-right) */
+      .ticket {
+        position: absolute;
+        right: calc(32 * var(--n));
+        top: calc(98 * var(--n));
+        width: calc(348 * var(--n));
+        min-height: calc(182 * var(--n));
+        background: #ffffff;
+        color: var(--ink);
+        border-radius: calc(3 * var(--n));
+        box-shadow: 0 calc(18 * var(--n)) calc(40 * var(--n)) rgba(0, 0, 0, 0.28);
+        padding: calc(26 * var(--n)) calc(34 * var(--n)) calc(18 * var(--n)) calc(44 * var(--n));
+        transform-origin: 50% 0;
+        opacity: 0;
+      }
+      .hole {
+        position: absolute;
+        width: calc(21 * var(--n));
+        height: calc(21 * var(--n));
+        border-radius: 50%;
+        background: var(--stage-800);
+        box-shadow: inset 0 calc(2 * var(--n)) calc(3 * var(--n)) rgba(0, 0, 0, 0.35);
+      }
+      .hole.tl { left: calc(12 * var(--n)); top: calc(12 * var(--n)); }
+      .hole.tr { right: calc(12 * var(--n)); top: calc(12 * var(--n)); }
+      .hole.bl { left: calc(12 * var(--n)); bottom: calc(12 * var(--n)); }
+      .hole.br { right: calc(12 * var(--n)); bottom: calc(12 * var(--n)); }
+
+      .ticket h2 {
+        font-family: 'Anton', sans-serif;
+        font-weight: 400;
+        font-size: calc(46 * var(--n));
+        line-height: 1;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .ticket .rows {
+        margin-top: calc(8 * var(--n));
+      }
+      .ticket .trow {
+        text-align: right;
+        font-weight: 700;
+        font-size: calc(12 * var(--n));
+        letter-spacing: 0.02em;
+        padding: calc(4 * var(--n)) 0 calc(3 * var(--n));
+        border-bottom: 1.5px dotted #2a2a2a;
+      }
+
+      /* Description (left) */
+      .desc {
+        position: absolute;
+        left: calc(28 * var(--n));
+        top: calc(312 * var(--n));
+        width: calc(200 * var(--n));
+        color: var(--desc-ink);
+      }
+      .desc > * {
+        opacity: 0;
+      }
+      .desc .k {
+        font-weight: 700;
+        font-size: calc(17 * var(--n));
+        letter-spacing: -0.02em;
+      }
+      .desc p {
+        margin-top: calc(12 * var(--n));
+        font-size: calc(14.5 * var(--n));
+        line-height: 1.38;
+        font-weight: 500;
+        color: color-mix(in srgb, var(--desc-ink) 92%, transparent);
+      }
+      .desc .cta-row {
+        margin-top: calc(14 * var(--n));
+        display: flex;
+        flex-wrap: wrap;
+        gap: calc(8 * var(--n));
+      }
+      .desc .cta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #ffffff;
+        color: var(--ink);
+        font-weight: 700;
+        font-size: max(11px, calc(12 * var(--n)));
+        padding: calc(6 * var(--n)) calc(12 * var(--n));
+        border-radius: 999px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+      .desc .cta-pill:hover {
+        transform: translateY(-1px);
+        opacity: 0.92;
+      }
+      .desc .num {
+        margin-top: calc(18 * var(--n));
+        font-size: calc(12 * var(--n));
+        letter-spacing: 0.16em;
+        font-weight: 700;
+        color: color-mix(in srgb, var(--desc-ink) 70%, transparent);
+      }
+
+      /* Prev / Next Buttons */
+      .nav-case {
+        position: absolute;
+        bottom: calc(150 * var(--n));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: calc(9 * var(--n));
+        color: var(--nav-ink);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      body.is-case .nav-case {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      body.is-case .nav-case.dim {
+        opacity: 0.45;
+      }
+      .nav-case.prev { left: calc(95 * var(--n)); }
+      .nav-case.next { right: calc(95 * var(--n)); }
+
+      .nav-case .c {
+        width: calc(50 * var(--n));
+        height: calc(50 * var(--n));
+        border-radius: 50%;
+        border: 1.6px solid currentColor;
+        display: grid;
+        place-items: center;
+        transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      }
+      .nav-case .c svg {
+        width: calc(24 * var(--n));
+        height: calc(24 * var(--n));
+      }
+      .nav-case.next .c {
+        background: var(--nav-ink);
+        color: var(--accent);
+        border-color: var(--nav-ink);
+      }
+      .nav-case.next:hover .c {
+        background: var(--stage-800);
+        border-color: var(--stage-800);
+        color: #ffffff;
+      }
+      .nav-case:hover .c {
+        transform: scale(1.08);
+      }
+      .nav-case span {
+        font-weight: 600;
+        font-size: calc(15 * var(--n));
+        line-height: 1.05;
+        text-align: center;
+      }
+
+      /* Mobile-only copies */
+      .m-only {
+        display: none;
+      }
+
+      /* ═══════════════════════ SMALL SCREENS (<= 820px) ═══════════════════════ */
+      @media (max-width: 820px) {
+        .stage {
+          background: #141415;
+        }
+        .stage::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(180deg, #25252a 0%, #8e8f96 55%, #c9cacf 80%, #d9d9df 100%);
+          opacity: 0;
+          transition: opacity 1.6s ease;
+          pointer-events: none;
+        }
+        .stage.m-case::before {
+          opacity: 1;
+        }
+
+        .frame .wm,
+        .frame .script,
+        .frame .badge {
+          display: none;
+        }
+        .m-only {
+          display: block;
+        }
+
+        .tag {
+          font-size: 13px;
+          height: 30px;
+          padding: 0 12px;
+        }
+        .t1 { left: 12px; top: 12px; }
+        .t2 { left: auto; right: 12px; top: 12px; }
+        .t3 { left: 12px; right: auto; top: calc(12px + 44 * var(--n)); }
+        .t4 { right: 12px; top: calc(12px + 44 * var(--n)); }
+        body.is-case .t3,
+        body.is-case .t4 {
+          visibility: hidden;
+        }
+
+        .center-logo,
+        .portfolio-strip {
+          display: none;
+        }
+
+        .m-wm {
+          position: absolute;
+          left: 3vw;
+          width: 94vw;
+          top: calc(12px + 96 * var(--n));
+          pointer-events: none;
+        }
+        .m-script {
+          position: absolute;
+          right: 6vw;
+          top: calc(12px + 96 * var(--n) + 14vw);
+          font-family: 'Caveat Brush', cursive;
+          font-size: 15vw;
+          color: #ffffff;
+          transform: rotate(-7deg);
+          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+          pointer-events: none;
+        }
+        .m-badge {
+          position: absolute;
+          right: 2vw;
+          top: calc(12px + 96 * var(--n) + 9vw);
+          width: 27vw;
+          height: calc(27vw * 1030 / 582);
+          z-index: -1;
+          pointer-events: none;
+        }
+        .m-badge .badge {
+          display: block;
+          position: absolute;
+          left: 0;
+          top: 0;
+          transform-origin: 288px 0;
+          transform: translate(calc(-288px + 13.5vw), 0) scale(var(--mbs));
+        }
+
+        .ticket {
+          right: auto;
+          left: 50%;
+          transform: translateX(-50%);
+          top: 62px;
+          width: min(86vw, 360px);
+          min-height: auto;
+          padding: 22px 26px 16px 36px;
+        }
+        .ticket h2 { font-size: 38px; }
+        .ticket .trow { font-size: 11px; padding: 3px 0; }
+        .hole { width: 15px; height: 15px; }
+        .hole.tl { left: 9px; top: 9px; }
+        .hole.tr { right: 9px; top: 9px; }
+        .hole.bl { left: 9px; bottom: 9px; }
+        .hole.br { right: 9px; bottom: 9px; }
+
+        .desc {
+          left: 50%;
+          transform: translateX(-50%);
+          top: calc(62px + var(--th) + 18px);
+          width: min(86vw, 360px);
+          text-align: center;
+          --desc-ink: #ffffff;
+        }
+        .desc .k { font-size: 15px; }
+        .desc p { font-size: 13.5px; margin-top: 8px; }
+        .desc .cta-row { justify-content: center; margin-top: 10px; }
+        .desc .num { display: none; }
+
+        .nav-case {
+          bottom: calc(env(safe-area-inset-bottom, 0px) + 2.2vh);
+          flex-direction: row;
+          gap: 8px;
+        }
+        .nav-case.prev { left: 6vw; }
+        .nav-case.next { right: 6vw; flex-direction: row-reverse; }
+        .nav-case .c { width: 42px; height: 42px; }
+        .nav-case .c svg { width: 20px; height: 20px; }
+        .nav-case span { font-size: 12.5px; }
+        .nav-case br { display: none; }
+
+        .hint {
+          bottom: 18px;
+          font-size: 11px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage" id="stage">
+      <!-- 1440 x 810 Scene Frame -->
+      <div class="frame" id="frame">
+        <img class="plate masked-layer" id="plate" src="/contact-hero-ceo.jpg" alt="Umamaheshwari PV Bhat — Executive Contact Studio" />
+        <div class="hero-shade" id="heroShade" aria-hidden="true"></div>
+        <img class="cs-desk" id="csDesk" alt="" />
+
+        <!-- Liquid-Glass Wordmark (z 3 — sheer frosted crystal glass, masked cleanly around your face) -->
+        <svg class="wm pre" id="wm" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wmGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />
+              <stop offset="48%" stop-color="#f3f6ff" stop-opacity="0.11" />
+              <stop offset="100%" stop-color="#141118" stop-opacity="0.16" />
+            </linearGradient>
+            <linearGradient id="wmStroke" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0b090d" stop-opacity="0.90" />
+              <stop offset="55%" stop-color="#141118" stop-opacity="0.78" />
+              <stop offset="100%" stop-color="#0b090d" stop-opacity="0.58" />
+            </linearGradient>
+            <!-- Soft radial face cutout mask so CONTACT glides behind your head & never covers your face -->
+            <radialGradient id="faceClearGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#000000" />
+              <stop offset="68%" stop-color="#000000" />
+              <stop offset="100%" stop-color="#ffffff" />
+            </radialGradient>
+            <mask id="wmFaceMask">
+              <rect x="0" y="0" width="1440" height="260" fill="#ffffff" />
+              <ellipse cx="622" cy="198" rx="158" ry="152" fill="url(#faceClearGrad)" />
+            </mask>
+          </defs>
+          <text
+            x="14"
+            y="214"
+            textLength="1412"
+            lengthAdjust="spacingAndGlyphs"
+            fill="url(#wmGrad)"
+            stroke="url(#wmStroke)"
+            stroke-width="2.8"
+            paint-order="stroke fill"
+            mask="url(#wmFaceMask)"
+            font-family="'Inter Tight', sans-serif"
+            font-weight="900"
+            font-size="268"
+            letter-spacing="-6"
+          >
+            CONTACT
+          </text>
+        </svg>
+
+        <!-- Cutout (z 4, over wordmark) -->
+        <img class="cut" id="cut" alt="" />
+
+        <!-- Lanyard Badge (z 5 — ONLY Email & GitHub, NO Phone) -->
+        <div class="badge pre" id="badge">
+          <img id="badgeImg" alt="" />
+          <div class="card">
+            <h4>CONTACT<br />CARD</h4>
+            <div class="yr">2026</div>
+            <div class="role">SOFTWARE ENGINEER</div>
+            <div class="ph" id="badgePh"></div>
+            <div class="row"><span>NAME</span><b>UMAMAHESHWARI</b></div>
+            <div class="row"><span>FOCUS</span><b>CSE &apos;28 · BMSCE</b></div>
+            <div class="row"><span>GITHUB</span><b>@umamaheshwaripvbhat</b></div>
+            <div class="row"><span>EMAIL</span><b>umamaheshwaripvbhat2005@gmail.com</b></div>
+          </div>
+          <div class="hit" id="badgeHit" title="Swing badge"></div>
+        </div>
+
+        <!-- Handwriting (z 6) -->
+        <div class="script pre" id="script">get-in-touch</div>
+
+        <!-- Laptop Dive Transition Video (z 6) -->
+        <video class="trans masked-layer" id="trans" muted playsinline preload="auto"></video>
+
+        <!-- Case Plate (z 7) -->
+        <img class="caseplate masked-layer" id="caseplate" alt="" />
+
+        <!-- Laptop Screen (z 9) — Slide 1: ONLY Email, Slide 2 (Second Scroll): ONLY GitHub -->
+        <div class="screen" id="screen">
+          <!-- Slide 0: EMAIL -->
+          <div class="lap-slide is-email" id="slide0">
+            <div class="lap-topbar">
+              <div class="lap-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="lap-step">01 / 02 &middot; DIRECT EMAIL</div>
+            </div>
+            <div class="lap-body">
+              <div class="lap-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="3" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </div>
+              <div class="lap-eyebrow">EMAIL</div>
+              <div class="lap-value">umamaheshwaripvbhat2005@gmail.com</div>
+              <div class="lap-sub">Direct inbox for internships, software engineering roles, AI projects, and collaborations.</div>
+              <div class="lap-actions">
+                <a class="lap-btn is-primary" href="mailto:umamaheshwaripvbhat2005@gmail.com">Send Email &nearr;</a>
+                <button type="button" class="lap-btn is-ghost" id="btnCopyEmail">Copy Email</button>
+              </div>
+            </div>
+            <div class="lap-footer">
+              <span>UMAMAHESHWARI PV BHAT</span>
+              <span><strong>SCROLL DOWN FOR GITHUB &darr;</strong></span>
+            </div>
+          </div>
+
+          <!-- Slide 1: GITHUB -->
+          <div class="lap-slide is-github" id="slide1">
+            <div class="lap-topbar">
+              <div class="lap-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="lap-step">02 / 02 &middot; GITHUB</div>
+            </div>
+            <div class="lap-body">
+              <div class="lap-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 1.5a10.5 10.5 0 0 0-3.32 20.46c.53.1.72-.23.72-.51v-1.8c-2.92.64-3.54-1.41-3.54-1.41-.48-1.22-1.17-1.54-1.17-1.54-.96-.65.07-.64.07-.64 1.06.07 1.62 1.09 1.62 1.09.94 1.61 2.47 1.15 3.07.88.1-.68.37-1.15.67-1.41-2.33-.26-4.78-1.17-4.78-5.19 0-1.15.41-2.09 1.09-2.82-.11-.27-.47-1.34.1-2.79 0 0 .89-.28 2.9 1.08a10.1 10.1 0 0 1 5.28 0c2.01-1.36 2.9-1.08 2.9-1.08.57 1.45.21 2.52.1 2.79.68.73 1.09 1.67 1.09 2.82 0 4.03-2.46 4.92-4.8 5.18.38.33.72.97.72 1.96v2.9c0 .28.19.62.73.51A10.5 10.5 0 0 0 12 1.5z" />
+                </svg>
+              </div>
+              <div class="lap-eyebrow">GITHUB</div>
+              <div class="lap-value">github.com/umamaheshwaripvbhat</div>
+              <div class="lap-sub">Explore open-source repositories, full-stack web apps, and AI engineering systems.</div>
+              <div class="lap-actions">
+                <a class="lap-btn is-primary" href="https://github.com/umamaheshwaripvbhat" target="_blank" rel="noopener noreferrer">Open GitHub &nearr;</a>
+                <button type="button" class="lap-btn is-ghost" id="btnCopyGithub">Copy Link</button>
+              </div>
+            </div>
+            <div class="lap-footer">
+              <span>@UMAMAHESHWARIPVBHAT</span>
+              <span><strong>SCROLL UP FOR EMAIL &uarr;</strong></span>
+            </div>
+          </div>
+
+          <div class="flash" id="flash"></div>
+        </div>
+      </div>
+
+      <!-- Viewport-Pinned UI (z 20) -->
+      <div class="ui">
+        <!-- 4 White Tilted Nav Tags -->
+        <button type="button" class="tag t1 pre" id="btnStudio">my studio</button>
+        <button type="button" class="tag t2 pre" id="btnPortfolio">open inbox</button>
+        <a class="tag t3 pre" id="btnEmail" href="mailto:umamaheshwaripvbhat2005@gmail.com">email me</a>
+        <a
+          class="tag t4 pre"
+          id="btnGithub"
+          href="https://github.com/umamaheshwaripvbhat"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          github &nearr;
+        </a>
+
+        <!-- Center Logo (Case Mode) -->
+        <button type="button" class="center-logo" id="centerLogo">UMAMAHESHWARI</button>
+
+        <!-- Mobile Copies -->
+        <svg class="m-only m-wm pre" id="mWm" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="mWmGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+              <stop offset="50%" stop-color="#f3f2f5" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#d9d8dc" stop-opacity="0.3" />
+            </linearGradient>
+          </defs>
+          <text
+            x="10"
+            y="210"
+            textLength="1420"
+            lengthAdjust="spacingAndGlyphs"
+            fill="url(#mWmGrad)"
+            font-family="'Inter Tight', sans-serif"
+            font-weight="900"
+            font-size="252"
+            letter-spacing="-6"
+          >
+            CONTACT
+          </text>
+        </svg>
+        <div class="m-only m-script pre" id="mScript">get-in-touch</div>
+        <div class="m-only m-badge pre" id="mBadge"></div>
+
+        <!-- Ticket (Case Mode) -->
+        <aside class="ticket" id="ticket">
+          <span class="hole tl"></span>
+          <span class="hole tr"></span>
+          <span class="hole bl"></span>
+          <span class="hole br"></span>
+          <h2 id="tkTitle">EMAIL INBOX</h2>
+          <div class="rows" id="tkRows"></div>
+        </aside>
+
+        <!-- Description (Case Mode) -->
+        <div class="desc" id="desc">
+          <div class="k" id="descKey"></div>
+          <p id="descText"></p>
+          <div class="cta-row" id="descCtas"></div>
+          <div class="num" id="descNum">01 / 03</div>
+        </div>
+
+        <!-- Prev / Next Slide Buttons -->
+        <button type="button" class="nav-case prev" id="btnPrev">
+          <div class="c">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M11 6l-6 6 6 6" />
+            </svg>
+          </div>
+          <span id="prevLabel">back to <br />studio</span>
+        </button>
+
+        <button type="button" class="nav-case next" id="btnNext">
+          <div class="c">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </div>
+          <span id="nextLabel">scroll to <br />github</span>
+        </button>
+
+        <!-- Quick Portfolio Page Links (bottom-left) -->
+        <nav class="portfolio-strip" aria-label="Portfolio Pages">
+          <button type="button" data-nav-page="home">Home</button>
+          <span>&middot;</span>
+          <button type="button" data-nav-page="about">About</button>
+          <span>&middot;</span>
+          <button type="button" data-nav-page="projects">Projects</button>
+          <span>&middot;</span>
+          <button type="button" data-nav-page="certificates">Certificates</button>
+          <span>&middot;</span>
+          <button type="button" data-nav-page="journey">Journey</button>
+        </nav>
+
+        <!-- Scroll Hint -->
+        <div class="hint pre" id="hint">
+          <div class="hint-line"></div>
+          <span>scroll into contact</span>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (() => {
+        const CF = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+        const HX = (u, w = 2048) =>
+          'https://images.higgs.ai/?default=1&output=webp&url=' + encodeURIComponent(u) + `&w=${w}&q=85`;
+
+        const URLS = {
+          plate: '/contact-hero-ceo.jpg',
+          casePlate: HX(CF + 'hf_20261204_135252_4d7ae7a7-e226-470b-980d-fb76fedff3e5.png'),
+          badge: HX(CF + 'hf_20261111_001143_65c037e6-0768-4b12-9f17-17be132ce16b.png', 1200),
+          badgePhoto: '/contact-badge-photo.jpg',
+        };
+
+        const SLIDE_COUNT = 2; // 0 = Email, 1 = GitHub
+
+        const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const dur = (ms) => (RM ? 0 : ms);
+
+        // Parent Portfolio Navigation Bridge
+        document.querySelectorAll('[data-nav-page]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'portfolio:navigate', page: btn.dataset.navPage }, '*');
+            }
+          });
+        });
+
+        // DOM references
+        const stage = document.getElementById('stage');
+        const frame = document.getElementById('frame');
+        const plate = document.getElementById('plate');
+        const heroShade = document.getElementById('heroShade');
+        const csDesk = document.getElementById('csDesk');
+        const cut = document.getElementById('cut');
+        const caseplate = document.getElementById('caseplate');
+        const badge = document.getElementById('badge');
+        const badgeImg = document.getElementById('badgeImg');
+        const badgePh = document.getElementById('badgePh');
+        const badgeHit = document.getElementById('badgeHit');
+        const wm = document.getElementById('wm');
+        const scriptEl = document.getElementById('script');
+        const trans = document.getElementById('trans');
+        const screenEl = document.getElementById('screen');
+        const flashEl = document.getElementById('flash');
+        const slides = [
+          document.getElementById('slide0'),
+          document.getElementById('slide1'),
+        ];
+
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const prevLabel = document.getElementById('prevLabel');
+        const nextLabel = document.getElementById('nextLabel');
+        const mBadgeHost = document.getElementById('mBadge');
+        const mWm = document.getElementById('mWm');
+        const mScript = document.getElementById('mScript');
+        const hintEl = document.getElementById('hint');
+
+        // Copy Buttons Inside Laptop Slides
+        const bindCopy = (id, text, defaultLabel) => {
+          const btn = document.getElementById(id);
+          if (!btn) return;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navigator.clipboard?.writeText(text).catch(() => {});
+            btn.textContent = 'Copied ✓';
+            setTimeout(() => (btn.textContent = defaultLabel), 1600);
+          });
+        };
+        bindCopy('btnCopyEmail', 'umamaheshwaripvbhat2005@gmail.com', 'Copy Email');
+        bindCopy('btnCopyGithub', 'https://github.com/umamaheshwaripvbhat', 'Copy Link');
+
+        // Assign Exact URLs (CEO Hero + Real Headshot in Contact Card Lanyard + Dead-Center Laptop Plate)
+        plate.src = URLS.plate;
+        caseplate.src = URLS.casePlate;
+        badgeImg.src = URLS.badge;
+        badgePh.style.backgroundImage = `url("${URLS.badgePhoto}")`;
+
+        // Clone badge into mobile container
+        const mBadgeClone = badge.cloneNode(true);
+        mBadgeClone.removeAttribute('id');
+        mBadgeClone.classList.remove('pre');
+        mBadgeHost.appendChild(mBadgeClone);
+
+        // State
+        let mode = 'hero'; // hero | case
+        let curCase = 0;
+        let busy = false;
+        let swayAnim = null;
+        let mSwayAnim = null;
+
+        const isMobile = () => window.innerWidth <= 820;
+
+        // ─── Frame Pose & Edge Fades (§7) ───
+        function pose(m) {
+          const W = window.innerWidth;
+          const H = window.innerHeight;
+          const mob = W <= 820;
+          const u = mob ? W / 430 : Math.min(W / 1440, H / 900);
+          document.documentElement.style.setProperty('--n', `${u}px`);
+
+          if (!mob) {
+            const cover = Math.max(W / 1440, H / 810);
+            if (m === 'hero') {
+              const s = cover;
+              return { s, x: (W - 1440 * s) / 2, y: 0, mob: false };
+            }
+            const top = 66 * u;
+            const fit = (H - top - 28 * u) / (762 - 79);
+            let s, y;
+            if (fit >= cover) {
+              s = cover;
+              y = Math.min(0, Math.max(H - 810 * s, top - 79 * s));
+            } else {
+              s = fit;
+              y = top - 79 * fit;
+            }
+            return { s, x: (W - 1440 * s) / 2, y, mob: false };
+          }
+
+          // Mobile <= 820px
+          if (m === 'hero') {
+            const s = Math.min(W / 650, (0.62 * H) / 810);
+            return { s, x: W / 2 - 805 * s, y: H - 790 * s, mob: true };
+          }
+          const navH = 0.022 * H + 56;
+          const topPad = 76;
+          const s = Math.min((W - 20) / 910, Math.max(0.24, (H - navH - topPad) / (762 - 90)));
+          return { s, x: W / 2 - 720 * s, y: topPad + (H - navH - topPad - (762 - 90) * s) * 0.5 - 90 * s, mob: true };
+        }
+
+        function fitHero(p) {
+          if (p.mob) return;
+          const W = window.innerWidth;
+          const H = window.innerHeight;
+          const vl = Math.max(0, -p.x / p.s);
+          const vr = Math.min(1440, (W - p.x) / p.s);
+          const pad = 18 / p.s;
+
+          wm.style.left = `${vl + 0.6 * pad}px`;
+          wm.style.width = `${Math.max(400, vr - vl - 1.2 * pad)}px`;
+
+          const bLeft = Math.min(986, vr - pad - 417);
+          const vb = Math.min(810, (H - p.y) / p.s);
+          const bTop = Math.min(-165, vb - 56 / p.s - 935);
+          badge.style.left = `${bLeft}px`;
+          badge.style.top = `${bTop}px`;
+
+          scriptEl.style.left = `${vl + pad + 70}px`;
+        }
+
+        function place(m) {
+          const p = pose(m);
+          frame.classList.toggle('d-fade', !p.mob);
+          frame.classList.toggle('m-fade', p.mob);
+          frame.classList.toggle('m-case', m === 'case');
+          stage.classList.toggle('m-case', m === 'case');
+          frame.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.s})`;
+          if (m === 'hero') fitHero(p);
+          if (p.mob) {
+            const mbw = mBadgeHost.getBoundingClientRect().width || window.innerWidth * 0.27;
+            document.documentElement.style.setProperty('--mbs', String(mbw / 582));
+          }
+        }
+
+        place('hero');
+        window.addEventListener(
+          'resize',
+          () => {
+            frame.classList.remove('glide');
+            place(mode);
+          },
+          { passive: true }
+        );
+
+        // ─── Badge Idle Sway & Hover Swing ───
+        function startSway() {
+          if (RM) return;
+          if (swayAnim) swayAnim.cancel();
+          swayAnim = badge.animate(
+            [{ transform: 'rotate(-1.1deg)' }, { transform: 'rotate(1.1deg)' }],
+            { duration: 3200, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }
+          );
+          if (mSwayAnim) mSwayAnim.cancel();
+          mSwayAnim = mBadgeHost.animate(
+            [{ transform: 'rotate(-1.1deg)' }, { transform: 'rotate(1.1deg)' }],
+            { duration: 3200, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }
+          );
+        }
+
+        badgeHit.addEventListener('pointerenter', () => {
+          if (mode !== 'hero' || RM) return;
+          badge.animate(
+            [
+              { transform: 'rotate(0deg)' },
+              { transform: 'rotate(-6deg)' },
+              { transform: 'rotate(4deg)' },
+              { transform: 'rotate(-2deg)' },
+              { transform: 'rotate(0deg)' },
+            ],
+            { duration: 1400, easing: 'ease-out', composite: 'add' }
+          );
+        });
+
+        // ─── Entrance Timeline (§8) ───
+        function runEntrance() {
+          if (document.documentElement.dataset.in) return;
+          document.documentElement.dataset.in = '1';
+          document.documentElement.classList.remove('js');
+
+          const tags = Array.from(document.querySelectorAll('.tag'));
+          if (RM) {
+            document.querySelectorAll('.pre').forEach((el) => el.classList.remove('pre'));
+            return;
+          }
+
+          const defEase = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+          tags.forEach((el, i) => {
+            el.classList.remove('pre');
+            el.animate(
+              [
+                { opacity: 0, transform: 'translateY(-40px) rotate(-4deg)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              { duration: 700, delay: 120 + i * 80, easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)', fill: 'both' }
+            );
+          });
+
+          [wm, mWm].forEach((el) => {
+            el.classList.remove('pre');
+            el.animate(
+              [
+                { opacity: 0, transform: 'translateY(60px)', clipPath: 'inset(100% 0 0 0)' },
+                { opacity: 1, transform: 'none', clipPath: 'inset(0 0 0 0)' },
+              ],
+              { duration: 1100, delay: 260, easing: defEase, fill: 'both' }
+            );
+          });
+
+          [scriptEl, mScript].forEach((el) => {
+            el.classList.remove('pre');
+            el.animate(
+              [
+                { opacity: 0, clipPath: 'inset(0 100% 0 0)' },
+                { opacity: 1, clipPath: 'inset(0 0 0 0)' },
+              ],
+              { duration: 900, delay: 1050, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'both' }
+            );
+          });
+
+          [badge, mBadgeHost].forEach((el, idx) => {
+            el.classList.remove('pre');
+            const anim = el.animate(
+              [
+                { opacity: 0, transform: 'translateY(-120%) rotate(8deg)', offset: 0 },
+                { opacity: 1, transform: 'translateY(0) rotate(-3deg)', offset: 0.6 },
+                { opacity: 1, transform: 'rotate(1.6deg)', offset: 0.8 },
+                { opacity: 1, transform: 'rotate(0deg)', offset: 1 },
+              ],
+              { duration: 1500, delay: 700, easing: defEase, fill: 'both' }
+            );
+            if (idx === 0) anim.onfinish = startSway;
+          });
+
+          hintEl.classList.remove('pre');
+          hintEl.animate([{ opacity: 0 }, { opacity: 0.85 }], {
+            duration: 600,
+            delay: 1800,
+            easing: defEase,
+            fill: 'both',
+          });
+        }
+
+        const plateReady = new Promise((res) => {
+          if (plate.complete) return res();
+          plate.addEventListener('load', res, { once: true });
+          plate.addEventListener('error', res, { once: true });
+        });
+        const failsafe = setTimeout(runEntrance, 4000);
+        Promise.race([
+          Promise.all([document.fonts.ready, plateReady]),
+          new Promise((r) => setTimeout(r, 2500)),
+        ]).then(() => {
+          clearTimeout(failsafe);
+          requestAnimationFrame(runEntrance);
+        });
+
+        // ─── Laptop Contact Slide Controls (0 = Email, 1 = GitHub) ───
+        function updateNavLabels(i) {
+          if (i === 0) {
+            prevLabel.innerHTML = 'back to <br />studio';
+            nextLabel.innerHTML = 'scroll to <br />github';
+            btnPrev.classList.remove('dim');
+            btnNext.classList.remove('dim');
+          } else {
+            prevLabel.innerHTML = 'back to <br />email';
+            nextLabel.innerHTML = 'github <br />02 / 02';
+            btnPrev.classList.remove('dim');
+            btnNext.classList.add('dim');
+          }
+        }
+
+        function showSlide(i) {
+          slides.forEach((sl, idx) => sl.classList.toggle('is-active', idx === i));
+          updateNavLabels(i);
+        }
+
+        const syncGlobalNav = (visible) => {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'portfolio:navVisibility', visible }, '*');
+          }
+        };
+
+        // ─── Hero -> Laptop Dive (§9 & §10) ───
+        async function toCase() {
+          if (busy || mode === 'case') return;
+          busy = true;
+          syncGlobalNav(false);
+          document.body.classList.add('busy');
+
+          if (swayAnim) swayAnim.cancel();
+          if (mSwayAnim) mSwayAnim.cancel();
+
+          const heroOutEase = 'cubic-bezier(0.5, 0, 0.75, 0)';
+          [wm, mWm].forEach((el) =>
+            el.animate(
+              [
+                { opacity: 1, transform: 'none' },
+                { opacity: 0, transform: 'translateY(-40px)' },
+              ],
+              { duration: dur(380), easing: heroOutEase, fill: 'forwards' }
+            )
+          );
+          [scriptEl, mScript].forEach((el) =>
+            el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur(380), easing: heroOutEase, fill: 'forwards' })
+          );
+          [badge, mBadgeHost].forEach((el) =>
+            el.animate(
+              [
+                { opacity: 1, transform: 'none' },
+                { opacity: 0, transform: 'translateY(-110%) rotate(-6deg)' },
+              ],
+              { duration: dur(380), easing: heroOutEase, fill: 'forwards' }
+            )
+          );
+
+          await new Promise((r) => setTimeout(r, dur(220)));
+
+          // Smooth cinematic camera dolly-push directly into the open laptop on her NYC CEO desk
+          document.documentElement.style.setProperty('--glide', '1.15s');
+          frame.classList.add('glide');
+          place('case');
+
+          plate.getAnimations().forEach((a) => a.cancel());
+          heroShade.getAnimations().forEach((a) => a.cancel());
+          caseplate.getAnimations().forEach((a) => a.cancel());
+
+          plate.animate(
+            [
+              { transform: 'scale(1)', filter: 'blur(0px)', opacity: 1, offset: 0 },
+              { transform: 'scale(2.3)', filter: 'blur(2px)', opacity: 1, offset: 0.55 },
+              { transform: 'scale(3.55)', filter: 'blur(7px)', opacity: 0, offset: 1 },
+            ],
+            { duration: dur(1050), easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }
+          );
+          heroShade.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: dur(700),
+            easing: 'ease-out',
+            fill: 'forwards',
+          });
+          caseplate.animate(
+            [
+              { opacity: 0, transform: 'scale(0.84)', filter: 'blur(8px)', offset: 0 },
+              { opacity: 0.9, transform: 'scale(0.97)', filter: 'blur(1px)', offset: 0.72 },
+              { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)', offset: 1 },
+            ],
+            { duration: dur(950), delay: dur(320), easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }
+          );
+
+          await new Promise((r) => setTimeout(r, dur(1120)));
+          plate.style.visibility = 'hidden';
+          heroShade.style.visibility = 'hidden';
+          caseplate.style.opacity = '1';
+          arriveCase();
+        }
+
+        function arriveCase() {
+          mode = 'case';
+          curCase = 0;
+          document.body.classList.add('is-case');
+          plate.style.visibility = 'hidden';
+          csDesk.style.visibility = 'hidden';
+          cut.style.opacity = '0';
+          screenEl.getAnimations().forEach((a) => a.cancel());
+          screenEl.style.opacity = '1';
+
+          flashEl.animate(
+            [{ opacity: 0 }, { opacity: 0.45, offset: 0.28 }, { opacity: 0 }],
+            { duration: dur(520), easing: 'ease-out' }
+          );
+
+          // First scroll always opens Slide 0: EMAIL ONLY
+          showSlide(0);
+
+          setTimeout(() => {
+            busy = false;
+            document.body.classList.remove('busy');
+            frame.classList.remove('glide');
+          }, dur(620));
+        }
+
+        // ─── Switch Between Email (0) and GitHub (1) Inside Laptop ───
+        async function swapTo(n) {
+          if (busy || mode !== 'case' || n === curCase || n < 0 || n >= SLIDE_COUNT) return;
+          busy = true;
+          curCase = n;
+
+          flashEl.animate(
+            [{ opacity: 0 }, { opacity: 0.26, offset: 0.3 }, { opacity: 0 }],
+            { duration: dur(380), easing: 'ease-out' }
+          );
+
+          showSlide(n);
+          setTimeout(() => (busy = false), dur(460));
+        }
+
+        // ─── Back to Hero Studio ───
+        async function toHero() {
+          if (busy || mode !== 'case') return;
+          busy = true;
+          syncGlobalNav(true);
+          document.body.classList.add('busy');
+
+          slides.forEach((sl) => sl.classList.remove('is-active'));
+          screenEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur(280), fill: 'forwards' });
+
+          document.body.classList.remove('is-case');
+          document.documentElement.style.setProperty('--glide', '0.9s');
+          frame.classList.add('glide');
+          mode = 'hero';
+          place('hero');
+
+          plate.style.visibility = 'visible';
+          heroShade.style.visibility = 'visible';
+          caseplate.getAnimations().forEach((a) => a.cancel());
+          plate.getAnimations().forEach((a) => a.cancel());
+          heroShade.getAnimations().forEach((a) => a.cancel());
+
+          caseplate.animate(
+            [
+              { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' },
+              { opacity: 0, transform: 'scale(0.84)', filter: 'blur(10px)' },
+            ],
+            { duration: dur(720), easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }
+          );
+          plate.animate(
+            [
+              { transform: 'scale(3.1)', filter: 'blur(7px)', opacity: 0 },
+              { transform: 'scale(1.18)', filter: 'blur(2px)', opacity: 1, offset: 0.48 },
+              { transform: 'scale(1)', filter: 'blur(0px)', opacity: 1 },
+            ],
+            { duration: dur(950), easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }
+          );
+          heroShade.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: dur(750),
+            easing: 'ease-out',
+            fill: 'forwards',
+          });
+
+          await new Promise((r) => setTimeout(r, dur(250)));
+
+          [wm, mWm].forEach((el) =>
+            el.animate(
+              [
+                { opacity: 0, transform: 'translateY(40px)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              { duration: dur(700), easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }
+            )
+          );
+          [scriptEl, mScript].forEach((el) =>
+            el.animate(
+              [
+                { opacity: 0, clipPath: 'inset(0 100% 0 0)' },
+                { opacity: 1, clipPath: 'inset(0 0 0 0)' },
+              ],
+              { duration: dur(700), delay: dur(250), easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'forwards' }
+            )
+          );
+          [badge, mBadgeHost].forEach((el, idx) => {
+            const anim = el.animate(
+              [
+                { opacity: 0, transform: 'translateY(-110%) rotate(6deg)', offset: 0 },
+                { opacity: 1, transform: 'translateY(0) rotate(-2deg)', offset: 0.7 },
+                { opacity: 1, transform: 'rotate(0deg)', offset: 1 },
+              ],
+              { duration: dur(1100), easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }
+            );
+            if (idx === 0) anim.onfinish = startSway;
+          });
+
+          setTimeout(() => {
+            busy = false;
+            document.body.classList.remove('busy');
+            frame.classList.remove('glide');
+          }, dur(1000));
+        }
+
+        // ─── Interactions (1st Scroll = Email, 2nd Scroll = GitHub) ───
+        function goNext() {
+          if (mode === 'hero') toCase();
+          else if (curCase < SLIDE_COUNT - 1) swapTo(curCase + 1);
+        }
+        function goPrev() {
+          if (mode !== 'case') return;
+          if (curCase === 0) toHero();
+          else swapTo(curCase - 1);
+        }
+
+        let wheelLocked = false;
+        window.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            if (wheelLocked || busy || Math.abs(e.deltaY) < 18) return;
+            wheelLocked = true;
+            setTimeout(() => (wheelLocked = false), 900);
+            if (e.deltaY > 0) goNext();
+            else goPrev();
+          },
+          { passive: false }
+        );
+
+        let tsX = 0;
+        let tsY = 0;
+        window.addEventListener(
+          'touchstart',
+          (e) => {
+            tsX = e.touches[0].clientX;
+            tsY = e.touches[0].clientY;
+          },
+          { passive: true }
+        );
+        window.addEventListener(
+          'touchend',
+          (e) => {
+            if (busy) return;
+            const dx = e.changedTouches[0].clientX - tsX;
+            const dy = e.changedTouches[0].clientY - tsY;
+            if (Math.abs(dy) >= 40 && Math.abs(dy) >= Math.abs(dx)) {
+              if (dy < 0) goNext();
+              else goPrev();
+            } else if (Math.abs(dx) >= 40 && mode === 'case') {
+              if (dx < 0) goNext();
+              else goPrev();
+            }
+          },
+          { passive: true }
+        );
+
+        window.addEventListener('keydown', (e) => {
+          if (busy) return;
+          if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
+            e.preventDefault();
+            goNext();
+          } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
+            e.preventDefault();
+            goPrev();
+          } else if (e.key === 'ArrowRight' && mode === 'case') {
+            goNext();
+          } else if (e.key === 'ArrowLeft' && mode === 'case') {
+            goPrev();
+          }
+        });
+
+        document.getElementById('btnPortfolio').addEventListener('click', () => {
+          if (mode === 'hero') toCase();
+          else goNext();
+        });
+        document.getElementById('btnStudio').addEventListener('click', () => {
+          if (mode === 'case') toHero();
+          else if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'portfolio:navigate', page: 'home' }, '*');
+          }
+        });
+        document.getElementById('centerLogo').addEventListener('click', toHero);
+        btnNext.addEventListener('click', goNext);
+        btnPrev.addEventListener('click', goPrev);
+      })();
+    </script>
+  </body>
+</html>

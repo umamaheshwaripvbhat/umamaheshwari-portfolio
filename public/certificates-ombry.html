@@ -1,0 +1,2845 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>UMAMAHESHWARI — 3D Certificates</title>
+    <meta
+      name="description"
+      content="Umamaheshwari PV Bhat's verified CSE certificates suspended in an interactive 3D WebGL2 ring around an electric-blue liquid glass sculpture."
+    />
+    <meta name="theme-color" content="#05070c" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070c'/%3E%3Crect x='8' y='8' width='16' height='16' rx='3' fill='none' stroke='%2329a8ff' stroke-width='2.5'/%3E%3C/svg%3E"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #05070c;
+        --ink: #eef6ff;
+        --muted: #86a4c9;
+        --electric: #2596ff;
+        --cyan: #38e2ff;
+        --glass-bg: linear-gradient(135deg, rgba(16, 46, 98, 0.34), rgba(5, 11, 24, 0.62));
+        --glass-bg-strong: linear-gradient(145deg, rgba(14, 42, 92, 0.46), rgba(4, 9, 20, 0.78));
+        --glass-border: rgba(66, 178, 255, 0.28);
+        --glass-border-hover: rgba(96, 212, 255, 0.65);
+        --glass-shadow:
+          inset 0 1px 0 rgba(168, 232, 255, 0.26),
+          inset 0 -1px 0 rgba(18, 92, 204, 0.22),
+          0 14px 36px rgba(0, 6, 18, 0.6),
+          0 0 24px rgba(24, 138, 255, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 13px;
+        line-height: 18px;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        padding: 0;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      :focus-visible:not(canvas) {
+        outline: 2px solid var(--cyan);
+        outline-offset: 2px;
+      }
+
+      /* Electric-Blue Liquid Glass Utility */
+      .glass-pill {
+        background: var(--glass-bg);
+        backdrop-filter: blur(22px) saturate(185%);
+        -webkit-backdrop-filter: blur(22px) saturate(185%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
+        border-radius: 999px;
+        transition:
+          border-color 0.25s ease,
+          box-shadow 0.25s ease,
+          background 0.25s ease,
+          transform 0.2s ease;
+      }
+      .glass-pill:hover {
+        border-color: var(--glass-border-hover);
+        box-shadow:
+          inset 0 1px 0 rgba(190, 240, 255, 0.4),
+          0 16px 40px rgba(0, 10, 28, 0.65),
+          0 0 28px rgba(38, 168, 255, 0.32);
+      }
+
+      /* 1. Fullscreen WebGL2 Canvas */
+      #gl {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        display: block;
+        cursor: grab;
+        touch-action: none;
+        outline: none;
+      }
+      #gl.is-dragging {
+        cursor: grabbing;
+      }
+      #gl.is-pointer {
+        cursor: pointer;
+      }
+
+      /* 2. Print Numbers Layer */
+      .numbers {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        overflow: hidden;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        font-variant-numeric: tabular-nums;
+      }
+      .num-tag {
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: rgba(134, 164, 201, 0.72);
+        will-change: transform, opacity;
+        transform-origin: left bottom;
+        transition: color 0.25s ease, text-shadow 0.25s ease;
+      }
+      .num-tag.is-front {
+        color: var(--cyan);
+        text-shadow: 0 0 14px rgba(56, 226, 255, 0.75);
+      }
+
+      /* 3. Top Header Bar (Liquid Glass) */
+      .topbar {
+        position: fixed;
+        top: 18px;
+        left: 28px;
+        right: 28px;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        pointer-events: none;
+      }
+      .topbar > * {
+        pointer-events: auto;
+      }
+
+      .brand-cluster {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 8px 18px 8px 16px;
+      }
+      .brand-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--cyan);
+        box-shadow: 0 0 12px var(--cyan), 0 0 22px var(--electric);
+        flex-shrink: 0;
+      }
+      .wordmark {
+        font-family: 'Inter', sans-serif;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .brand-divider {
+        width: 1px;
+        height: 16px;
+        background: rgba(86, 178, 255, 0.28);
+      }
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .site-nav button {
+        padding: 3px 6px;
+        border-radius: 6px;
+        transition: color 0.2s ease, background 0.2s ease;
+      }
+      .site-nav button:hover {
+        color: #ffffff;
+        background: rgba(56, 198, 255, 0.14);
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .ctrl-btn {
+        padding: 8px 15px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--ink);
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .ctrl-btn.is-accent {
+        color: #dff7ff;
+        border-color: rgba(56, 226, 255, 0.5);
+        background: linear-gradient(135deg, rgba(24, 126, 255, 0.36), rgba(8, 30, 68, 0.65));
+      }
+
+      /* 4. Bottom HUD Caption & Hint */
+      .bottom-bar {
+        position: fixed;
+        left: 28px;
+        right: 28px;
+        bottom: 22px;
+        z-index: 9;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        pointer-events: none;
+        transition: opacity 0.35s ease, transform 0.35s ease;
+      }
+      body.is-open .bottom-bar {
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+      }
+
+      .hint-pill {
+        padding: 8px 16px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        pointer-events: auto;
+      }
+      .hint-pill strong {
+        color: var(--cyan);
+        font-weight: 600;
+      }
+
+      .caption-pill {
+        padding: 9px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        pointer-events: auto;
+        cursor: pointer;
+      }
+      .cap-count {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+        color: var(--cyan);
+        letter-spacing: 0.08em;
+      }
+      .cap-sep {
+        width: 1px;
+        height: 14px;
+        background: rgba(86, 178, 255, 0.32);
+      }
+      .cap-title-mask {
+        overflow: hidden;
+        max-width: 34vw;
+      }
+      .cap-title {
+        display: inline-block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 34vw;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+      .cap-cta {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--cyan);
+        padding-left: 6px;
+      }
+
+      /* 5. Opened Certificate Liquid-Glass Detail & Original Document Preview Panel */
+      .project {
+        position: fixed;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+      }
+      .project.is-open {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .detail-glass-card {
+        position: absolute;
+        left: 48%;
+        right: 28px;
+        top: 82px;
+        bottom: 24px;
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(28px) saturate(190%);
+        -webkit-backdrop-filter: blur(28px) saturate(190%);
+        border: 1px solid rgba(72, 188, 255, 0.34);
+        border-radius: 22px;
+        box-shadow:
+          inset 0 1px 0 rgba(180, 236, 255, 0.32),
+          inset 0 -1px 0 rgba(22, 110, 230, 0.25),
+          0 28px 70px rgba(0, 6, 20, 0.78),
+          0 0 46px rgba(24, 146, 255, 0.16);
+        padding: 22px 24px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        pointer-events: none;
+        transform: translateY(22px) scale(0.985);
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        overflow: hidden;
+      }
+      .project.is-open .detail-glass-card {
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+      }
+
+      .detail-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .proj-no {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        color: var(--cyan);
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .proj-title {
+        font-size: clamp(19px, 2.1vw, 26px);
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        line-height: 1.15;
+        color: #ffffff;
+        text-transform: uppercase;
+      }
+
+      .close-x-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 16px;
+        color: var(--ink);
+        background: rgba(38, 150, 255, 0.14);
+        border: 1px solid rgba(86, 198, 255, 0.34);
+        transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      }
+      .close-x-btn:hover {
+        background: rgba(38, 168, 255, 0.32);
+        border-color: var(--cyan);
+        transform: scale(1.06);
+      }
+
+      .facts-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .fact-chip {
+        padding: 9px 12px;
+        border-radius: 12px;
+        background: rgba(8, 22, 48, 0.52);
+        border: 1px solid rgba(72, 178, 255, 0.18);
+      }
+      .fact-k {
+        display: block;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 3px;
+      }
+      .fact-v {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #f0f8ff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Live Embedded Original Certificate Frame inside Detail Card */
+      .inline-preview-wrap {
+        flex: 1;
+        min-height: 200px;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(72, 190, 255, 0.32);
+        background: #070b14;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .inline-preview-wrap iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: #ffffff;
+      }
+      .inline-preview-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #070b14;
+        cursor: zoom-in;
+      }
+      .preview-tag {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 2;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #dff7ff;
+        background: rgba(4, 12, 28, 0.78);
+        border: 1px solid rgba(56, 212, 255, 0.42);
+        backdrop-filter: blur(10px);
+        pointer-events: none;
+      }
+
+      .proj-note {
+        font-size: 12.5px;
+        font-weight: 400;
+        line-height: 1.5;
+        color: rgba(218, 234, 255, 0.84);
+      }
+
+      .proj-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding-top: 2px;
+      }
+      .proj-btn {
+        padding: 9px 16px;
+        border-radius: 999px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1px solid rgba(72, 184, 255, 0.34);
+        background: rgba(14, 38, 82, 0.48);
+        color: var(--ink);
+        transition: all 0.22s ease;
+      }
+      .proj-btn:hover {
+        border-color: var(--cyan);
+        background: rgba(26, 118, 255, 0.34);
+        box-shadow: 0 0 22px rgba(38, 174, 255, 0.34);
+      }
+      .proj-btn.is-primary {
+        background: linear-gradient(135deg, rgba(24, 146, 255, 0.88), rgba(0, 198, 255, 0.78));
+        border-color: rgba(160, 238, 255, 0.75);
+        color: #031020;
+        font-weight: 700;
+        box-shadow: 0 8px 24px rgba(14, 152, 255, 0.38);
+      }
+      .proj-btn.is-primary:hover {
+        background: linear-gradient(135deg, rgba(46, 168, 255, 0.96), rgba(56, 224, 255, 0.92));
+        box-shadow: 0 10px 30px rgba(38, 192, 255, 0.55);
+        transform: translateY(-1px);
+      }
+
+      /* 6. Thumbnail Row under Opened Print */
+      .thumbs {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 7;
+        display: flex;
+        gap: 10px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      .thumbs.is-open {
+        opacity: 1;
+      }
+      .thumbs.is-open .thumb-btn {
+        pointer-events: auto;
+      }
+      .thumb-btn {
+        width: 68px;
+        height: 50px;
+        border-radius: 8px;
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-position: center;
+        border: 1px solid rgba(72, 184, 255, 0.28);
+        opacity: 0.52;
+        transition: opacity 0.3s ease, border-color 0.3s ease, transform 0.25s ease, box-shadow 0.3s ease;
+      }
+      .thumb-btn:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+      }
+      .thumb-btn.is-active {
+        opacity: 1;
+        border-color: var(--cyan);
+        box-shadow: 0 0 16px rgba(56, 226, 255, 0.45);
+      }
+
+      /* 7. Fullscreen Original Certificate Lightbox */
+      .doc-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: rgba(2, 5, 12, 0.88);
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.28s ease, visibility 0.28s ease;
+      }
+      .doc-modal.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .doc-box {
+        width: 100%;
+        max-width: 1040px;
+        height: 90vh;
+        background: linear-gradient(155deg, rgba(12, 34, 74, 0.72), rgba(4, 8, 18, 0.94));
+        border: 1px solid rgba(72, 198, 255, 0.42);
+        border-radius: 18px;
+        box-shadow:
+          inset 0 1px 0 rgba(176, 236, 255, 0.32),
+          0 32px 80px rgba(0, 6, 20, 0.85),
+          0 0 50px rgba(24, 152, 255, 0.24);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        color: var(--ink);
+      }
+      .doc-bar {
+        padding: 13px 20px;
+        border-bottom: 1px solid rgba(72, 184, 255, 0.22);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .doc-bar-title {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #eef8ff;
+      }
+      .doc-bar-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .doc-bar-actions a,
+      .doc-bar-actions button {
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border: 1px solid rgba(72, 188, 255, 0.34);
+        background: rgba(18, 62, 134, 0.34);
+        color: #eef8ff;
+        transition: all 0.2s ease;
+      }
+      .doc-bar-actions a:hover,
+      .doc-bar-actions button:hover {
+        border-color: var(--cyan);
+        background: rgba(34, 140, 255, 0.4);
+      }
+      .doc-body {
+        flex: 1;
+        background: #04070e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+      .doc-body iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 10px;
+        background: #ffffff;
+      }
+      .doc-body img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 10px;
+      }
+
+      /* Hidden File Input & WebGL2 Fallback */
+      #fileInput {
+        position: fixed;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .fallback {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        padding: 24px;
+        place-items: center;
+        text-align: center;
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      /* Responsive */
+      @media (max-width: 960px) {
+        .topbar { left: 16px; right: 16px; top: 14px; }
+        .site-nav, .brand-divider { display: none; }
+        .bottom-bar { left: 16px; right: 16px; bottom: 14px; }
+        .hint-pill { display: none; }
+        .detail-glass-card {
+          left: 16px;
+          right: 16px;
+          top: 74px;
+          bottom: 16px;
+          padding: 16px;
+        }
+        .facts-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .thumbs { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. Fullscreen WebGL2 Canvas -->
+    <canvas
+      id="gl"
+      tabindex="0"
+      aria-label="3D ring of Umamaheshwari's verified certificates around a liquid glass sculpture. Scroll or drag to rotate, click any certificate to inspect the original document."
+    ></canvas>
+
+    <!-- 2. Floating Index Numbers -->
+    <div class="numbers" id="numbers" aria-hidden="true"></div>
+
+    <!-- 3. Top Electric-Blue Liquid Glass Bar -->
+    <header class="topbar">
+      <div class="brand-cluster glass-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1 class="wordmark">CERTIFICATES</h1>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <nav class="site-nav" aria-label="Portfolio Pages">
+          <button type="button" data-nav-page="home">Home</button>
+          <button type="button" data-nav-page="about">About</button>
+          <button type="button" data-nav-page="projects">Projects</button>
+          <button type="button" data-nav-page="journey">Journey</button>
+          <button type="button" data-nav-page="contact">Contact</button>
+        </nav>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="ctrl-btn glass-pill" id="btnView">TOP VIEW</button>
+        <button type="button" class="ctrl-btn glass-pill is-accent" id="btnQuickOpen">VIEW ORIGINAL &nearr;</button>
+        <button type="button" class="ctrl-btn glass-pill" id="btnLoad">LOAD PHOTOS</button>
+      </div>
+    </header>
+
+    <!-- 4. Opened Certificate Electric-Blue Liquid Glass Panel + Original Document Preview -->
+    <section class="project" id="project" inert>
+      <div class="detail-glass-card">
+        <div class="detail-header">
+          <div>
+            <div class="proj-no" id="pNo">CERT 01 / 09</div>
+            <h2 class="proj-title" id="pTitle">AI FUNDAMENTALS</h2>
+          </div>
+          <button type="button" class="close-x-btn" id="btnCloseX" aria-label="Return to 3D ring">&times;</button>
+        </div>
+
+        <div class="facts-row">
+          <div class="fact-chip">
+            <span class="fact-k">Issuer</span>
+            <span class="fact-v" id="fIssuer">IBM SkillsBuild</span>
+          </div>
+          <div class="fact-chip">
+            <span class="fact-k">Domain</span>
+            <span class="fact-v" id="fDomain">AI &amp; ML</span>
+          </div>
+          <div class="fact-chip">
+            <span class="fact-k">Year</span>
+            <span class="fact-v" id="fYear">2026</span>
+          </div>
+        </div>
+
+        <div class="inline-preview-wrap" id="inlinePreview">
+          <span class="preview-tag">Original Certificate</span>
+        </div>
+
+        <p class="proj-note" id="pNote"></p>
+
+        <div class="proj-actions">
+          <button type="button" class="proj-btn is-primary" id="btnFullscreenDoc">OPEN FULLSCREEN &nearr;</button>
+          <a class="proj-btn" id="btnNewTabDoc" href="#" target="_blank" rel="noopener noreferrer">RAW FILE &nearr;</a>
+          <a class="proj-btn" id="btnVerifyCert" href="#" target="_blank" rel="noopener noreferrer" style="display:none">VERIFY CREDLY &nearr;</a>
+          <button type="button" class="proj-btn" id="btnReturn">&larr; BACK TO 3D RING</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Related Thumbnail Strip (under opened 3D card) -->
+    <div class="thumbs" id="thumbs" inert></div>
+
+    <!-- 6. Bottom Liquid Glass HUD -->
+    <div class="bottom-bar">
+      <div class="hint-pill glass-pill">
+        <strong>SCROLL / DRAG</strong> TO ORBIT &nbsp;&middot;&nbsp; <strong>DRAG VERTICAL</strong> TO TILT &nbsp;&middot;&nbsp; <strong>CLICK CARD</strong> FOR ORIGINAL CERTIFICATE
+      </div>
+
+      <button type="button" class="caption-pill glass-pill" id="captionBtn" title="Open original certificate">
+        <span class="cap-count" id="capCount">01 / 09</span>
+        <span class="cap-sep" aria-hidden="true"></span>
+        <span class="cap-title-mask"><span class="cap-title" id="capTitle">AI FUNDAMENTALS</span></span>
+        <span class="cap-cta">OPEN &nearr;</span>
+      </button>
+    </div>
+
+    <!-- 7. Hidden Local File Input -->
+    <input id="fileInput" type="file" accept="image/*" multiple tabindex="-1" />
+
+    <!-- 8. WebGL2 Fallback -->
+    <p class="fallback" id="fallback">
+      This 3D certificates showcase requires WebGL2. Please open it in a modern browser.
+    </p>
+
+    <!-- 9. Fullscreen Original Certificate Lightbox -->
+    <div class="doc-modal" id="docModal" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="doc-box">
+        <div class="doc-bar">
+          <span class="doc-bar-title" id="docTitle">ORIGINAL CERTIFICATE</span>
+          <div class="doc-bar-actions">
+            <a id="docRawLink" href="#" target="_blank" rel="noopener noreferrer">OPEN IN NEW TAB &nearr;</a>
+            <button type="button" id="docCloseBtn">CLOSE &times;</button>
+          </div>
+        </div>
+        <div class="doc-body" id="docBody"></div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Parent Portfolio Navigation Bridge
+        document.querySelectorAll('[data-nav-page]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: 'portfolio:navigate', page: btn.dataset.navPage }, '*');
+            }
+          });
+        });
+
+        // ─── Math & Smooth Easing ───
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const smoothstep = (t) => {
+          const x = clamp(t, 0, 1);
+          return x * x * (3 - 2 * x);
+        };
+        const approach = (cur, tgt, rate, dt) => cur + (tgt - cur) * (1 - Math.exp(-rate * dt));
+        const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+        const easeInOutCubic = (t) => {
+          const x = clamp(t, 0, 1);
+          return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+        };
+
+        // ─── 9 Verified Original Certificates (Every Card Opens Real PDF / PNG) ───
+        const DEFAULT_CERTS = [
+          {
+            title: 'AI FUNDAMENTALS',
+            issuer: 'IBM SkillsBuild',
+            domain: 'AI & Machine Learning',
+            year: 2026,
+            w: 270,
+            h: 392,
+            gap: 54,
+            ph: '#0a162b',
+            art: '/cert-art/cert-ai.jpg',
+            accent: '#38c8ff',
+            code: 'IBM · 01',
+            fileUrl: encodeURI('/certificates/Umamaheshwari PV Bhat1WN24CS309.pdf'),
+            fileType: 'pdf',
+            verifyUrl: 'https://www.credly.com/badges/feec264c-c9d9-45d8-86b3-cb5b6c15344c',
+            note: 'Verified IBM SkillsBuild credential covering machine learning foundations, neural architectures, NLP, and ethical AI engineering.',
+          },
+          {
+            title: 'AGENTIC AUTOMATION',
+            issuer: 'UiPath',
+            domain: 'AI Agents & Automation',
+            year: 2026,
+            w: 286,
+            h: 416,
+            gap: 54,
+            ph: '#0c1a30',
+            art: '/cert-art/cert-ai.jpg',
+            accent: '#2898ff',
+            code: 'UIPATH · 02',
+            fileUrl: encodeURI('/certificates/Agentic Automation.pdf'),
+            fileType: 'pdf',
+            note: 'Certified in designing autonomous agentic workflows, intelligent task orchestration, and end-to-end process automation.',
+          },
+          {
+            title: 'SYSTEM ADMIN RH124',
+            issuer: 'Red Hat Academy · 40 Hrs',
+            domain: 'Linux & Systems',
+            year: 2025,
+            w: 274,
+            h: 398,
+            gap: 54,
+            ph: '#0c1324',
+            art: '/cert-art/cert-linux.jpg',
+            accent: '#4cc9ff',
+            code: 'RH124 · 03',
+            fileUrl: encodeURI('/certificates/CourseAttendance20251210-30-zpy5yk.pdf'),
+            fileType: 'pdf',
+            verifyUrl: 'https://www.credly.com/badges/3d07d391-7e76-4830-b7b4-e47ed14d0c11',
+            note: '40-hour Red Hat Enterprise Linux System Administration I (RH124) covering systemd, permissions, storage, networking, and security.',
+          },
+          {
+            title: 'LINUX FUNDAMENTALS',
+            issuer: 'Red Hat Academy · RH104',
+            domain: 'Operating Systems',
+            year: 2025,
+            w: 264,
+            h: 386,
+            gap: 54,
+            ph: '#0a1426',
+            art: '/cert-art/cert-linux.jpg',
+            accent: '#00d4ff',
+            code: 'RH104 · 04',
+            fileUrl: encodeURI('/certificates/CourseAttendance20251104-31-g6jqxq.pdf'),
+            fileType: 'pdf',
+            verifyUrl: 'https://www.credly.com/badges/e01532a8-f844-4412-b3e5-6924ba24b94f',
+            note: '16-hour Red Hat Getting Started with Linux Fundamentals (RH104) spanning CLI workflows, shell utilities, and core Linux operations.',
+          },
+          {
+            title: 'WEB DESIGN & DEV',
+            issuer: 'NSDC Skill India',
+            domain: 'Full-Stack Web',
+            year: 2025,
+            w: 280,
+            h: 404,
+            gap: 54,
+            ph: '#09182c',
+            art: '/cert-art/cert-web.jpg',
+            accent: '#38e2ff',
+            code: 'NSDC · 05',
+            fileUrl: encodeURI('/certificates/certificate_0e985123-f259-488a-9a41-a316980ea081.pdf'),
+            fileType: 'pdf',
+            note: 'National Skill Development Corporation verified certificate in modern responsive web design, semantic UI architecture, and web development.',
+          },
+          {
+            title: 'PYTHON PROGRAMMING',
+            issuer: 'Kaggle',
+            domain: 'Python & CS Core',
+            year: 2025,
+            w: 272,
+            h: 396,
+            gap: 54,
+            ph: '#0b182e',
+            art: '/cert-art/cert-cs.jpg',
+            accent: '#58c8ff',
+            code: 'KAGGLE · 06',
+            fileUrl: encodeURI('/certificates/Umamaheshwari P V Bhat - Python.png'),
+            fileType: 'image',
+            note: 'Kaggle certified Python programming proficiency supporting algorithmic problem solving, FastAPI backends, and AI/ML pipelines.',
+          },
+          {
+            title: 'TECHA CERTIFICATION',
+            issuer: 'Infosys Springboard',
+            domain: 'Software Engineering',
+            year: 2026,
+            w: 284,
+            h: 410,
+            gap: 54,
+            ph: '#081529',
+            art: '/cert-art/cert-web.jpg',
+            accent: '#2e9cff',
+            code: 'INFOSYS · 07',
+            fileUrl: encodeURI('/certificates/Infosis.pdf'),
+            fileType: 'pdf',
+            note: 'Infosys Springboard TechA verified engineering certification focused on modern software workflows and applied development practices.',
+          },
+          {
+            title: 'MASTERING GIT',
+            issuer: 'Infosys Springboard',
+            domain: 'Version Control',
+            year: 2026,
+            w: 268,
+            h: 390,
+            gap: 54,
+            ph: '#0a172c',
+            art: '/cert-art/cert-cs.jpg',
+            accent: '#1ebeff',
+            code: 'INFOSYS · 08',
+            fileUrl: encodeURI('/certificates/mastering git.pdf'),
+            fileType: 'pdf',
+            note: 'Deep-dive Infosys Springboard credential in Git internals, branching models, interactive rebasing, conflict resolution, and team workflows.',
+          },
+          {
+            title: 'PROJECT ON GIT',
+            issuer: 'Infosys Springboard',
+            domain: 'Applied Git Project',
+            year: 2026,
+            w: 278,
+            h: 402,
+            gap: 54,
+            ph: '#0b1930',
+            art: '/cert-art/cert-web.jpg',
+            accent: '#66dcff',
+            code: 'INFOSYS · 09',
+            fileUrl: encodeURI('/certificates/project on git.pdf'),
+            fileType: 'pdf',
+            note: 'Hands-on Infosys Springboard project certification validating repository architecture, pull-request discipline, and release tagging.',
+          },
+        ];
+
+        // ─── WebGL2 Init ───
+        const canvas = document.getElementById('gl');
+        const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, powerPreference: 'high-performance' });
+        if (!gl) {
+          document.getElementById('fallback').style.display = 'grid';
+          return;
+        }
+        canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+        canvas.addEventListener('webglcontextrestored', () => location.reload());
+
+        const extAniso = gl.getExtension('EXT_texture_filter_anisotropic');
+        const maxAniso = extAniso ? Math.min(8, gl.getParameter(extAniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
+
+        function compile(type, src) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(s));
+          }
+          return s;
+        }
+        function makeProg(vs, fs) {
+          const p = gl.createProgram();
+          gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+          gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+          gl.linkProgram(p);
+          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+            console.error(gl.getProgramInfoLog(p));
+          }
+          return p;
+        }
+        function cacheUniforms(prog, names) {
+          const u = {};
+          for (const n of names) u[n] = gl.getUniformLocation(prog, n);
+          return u;
+        }
+
+        // ─── SHADER 1: UI Black + Subtle Electric-Blue Liquid Glass Atmospheric Backdrop ───
+        const bgProg = makeProg(
+          `#version 300 es
+           const vec2 p[3] = vec2[](vec2(-1,-1), vec2(3,-1), vec2(-1,3));
+           void main(){ gl_Position = vec4(p[gl_VertexID], 0.0, 1.0); }`,
+          `#version 300 es
+           precision highp float;
+           uniform vec2 uRes;
+           uniform float uTime;
+           uniform float uOpenP;
+           uniform float uVel;
+           out vec4 outCol;
+
+           float hash(vec2 p){
+             p = fract(p * vec2(123.34, 456.21));
+             p += dot(p, p + 45.32);
+             return fract(p.x * p.y);
+           }
+
+           void main(){
+             vec2 uv = gl_FragCoord.xy / uRes;
+             vec2 centered = (gl_FragCoord.xy - uRes * 0.5) / min(uRes.x, uRes.y);
+
+             // Deep sleek UI black base (#05070c -> #020306)
+             vec3 col = vec3(0.016, 0.023, 0.042);
+
+             // Soft electric-blue studio aura behind the 3D liquid glass core
+             vec2 corePos = vec2(mix(0.0, -0.18, uOpenP), -0.02);
+             float dCore = length(centered - corePos);
+             float aura1 = exp(-dCore * dCore * 3.2);
+             float aura2 = exp(-dCore * dCore * 11.0);
+
+             // Flowing liquid caustic wave tint in the deep black atmosphere
+             float wave = 0.5 + 0.5 * sin(centered.x * 3.8 + uTime * 0.45 + sin(centered.y * 2.9 - uTime * 0.35));
+             col += vec3(0.015, 0.075, 0.19) * aura1 * (0.78 + 0.22 * wave);
+             col += vec3(0.04, 0.24, 0.48) * aura2 * (0.42 + 0.15 * min(1.0, abs(uVel)));
+
+             // Subtle glass floor reflection horizon
+             float floorGlow = exp(-pow((uv.y - 0.14) * 5.2, 2.0)) * exp(-pow((uv.x - 0.5) * 1.9, 2.0));
+             col += vec3(0.012, 0.068, 0.165) * floorGlow * (1.0 - 0.55 * uOpenP);
+
+             // Vignette into pure obsidian black edges
+             float vig = smoothstep(1.35, 0.22, length(centered * vec2(0.85, 1.0)));
+             col *= mix(0.45, 1.0, vig);
+
+             // Micro film grain to prevent gradient banding
+             col += (hash(gl_FragCoord.xy + fract(uTime) * 37.0) - 0.5) * (1.5 / 255.0);
+             outCol = vec4(col, 1.0);
+           }`
+        );
+        const bgU = cacheUniforms(bgProg, ['uRes', 'uTime', 'uOpenP', 'uVel']);
+
+        // ─── SHADER 2: 3D Electric-Blue Liquid Glass Sculpture (Procedural Torus Knot) ───
+        const glassProg = makeProg(
+          `#version 300 es
+           in vec3 aPos;
+           in vec3 aNrm;
+           in vec2 aUv;
+           uniform mat4 uVP;
+           uniform mat4 uModel;
+           uniform float uTime;
+           uniform float uVel;
+           out vec3 vWorldPos;
+           out vec3 vWorldNrm;
+           out vec2 vUv;
+
+           void main(){
+             vUv = aUv;
+             // Gentle liquid-glass surface undulation
+             float ripple =
+               sin(aUv.x * 18.8495 + uTime * 1.55) * 0.032 +
+               cos(aUv.y * 12.5663 - uTime * 1.25 + aUv.x * 6.2831) * 0.024;
+             vec3 displaced = aPos + aNrm * ripple * (1.0 + min(0.8, abs(uVel) * 0.25));
+             vec4 wp = uModel * vec4(displaced, 1.0);
+             vWorldPos = wp.xyz;
+             vWorldNrm = normalize(mat3(uModel) * (aNrm + vec3(ripple * 0.6, -ripple * 0.5, ripple * 0.4)));
+             gl_Position = uVP * wp;
+           }`,
+          `#version 300 es
+           precision highp float;
+           in vec3 vWorldPos;
+           in vec3 vWorldNrm;
+           in vec2 vUv;
+           uniform vec3 uEye;
+           uniform float uTime;
+           uniform float uAlpha;
+           out vec4 outCol;
+
+           // Procedural studio liquid-glass environment reflection
+           vec3 sampleLiquidEnv(vec3 dir, float t){
+             float y = dir.y * 0.5 + 0.5;
+             float a = atan(dir.z, dir.x);
+             float band1 = pow(0.5 + 0.5 * sin(a * 3.0 + dir.y * 4.5 + t * 0.7), 4.0);
+             float band2 = pow(0.5 + 0.5 * cos(a * 5.0 - dir.y * 6.0 - t * 0.55), 6.0);
+             float softLight = smoothstep(0.15, 0.92, y);
+
+             vec3 deepGlass = vec3(0.012, 0.045, 0.125);
+             vec3 elecBlue  = vec3(0.06, 0.48, 1.00);
+             vec3 neonCyan  = vec3(0.22, 0.88, 1.00);
+             vec3 specWhite = vec3(0.86, 0.96, 1.00);
+
+             vec3 env = mix(deepGlass, elecBlue, softLight * 0.65);
+             env += elecBlue * band1 * 0.85;
+             env += neonCyan * band2 * 0.72;
+             // Studio softbox highlights
+             float box1 = pow(max(0.0, dot(dir, normalize(vec3(-0.55, 0.65, 0.52)))), 22.0);
+             float box2 = pow(max(0.0, dot(dir, normalize(vec3(0.62, -0.25, 0.74)))), 14.0);
+             env += specWhite * box1 * 1.45;
+             env += neonCyan * box2 * 0.75;
+             return env;
+           }
+
+           void main(){
+             vec3 N = normalize(vWorldNrm);
+             vec3 V = normalize(uEye - vWorldPos);
+             float ndv = clamp(dot(N, V), 0.0, 1.0);
+
+             // Chromatic glass refraction & reflection
+             vec3 R = reflect(-V, N);
+             vec3 T_r = refract(-V, N, 0.68);
+             vec3 T_g = refract(-V, N, 0.71);
+             vec3 T_b = refract(-V, N, 0.75);
+
+             vec3 refl = sampleLiquidEnv(R, uTime);
+             vec3 refr = vec3(
+               sampleLiquidEnv(T_r, uTime + 0.25).r,
+               sampleLiquidEnv(T_g, uTime).g,
+               sampleLiquidEnv(T_b, uTime - 0.25).b
+             );
+
+             // Internal liquid glass caustic flow
+             float caustic = pow(0.5 + 0.5 * sin(vUv.x * 31.415 + uTime * 1.2 + sin(vUv.y * 18.84 - uTime * 0.9)), 5.0);
+             vec3 coreCol = mix(vec3(0.012, 0.038, 0.095), refr * 0.78, 0.65);
+             coreCol += vec3(0.08, 0.58, 1.0) * caustic * 0.42;
+
+             // Crisp Fresnel electric-blue glass rim
+             float fresnel = pow(1.0 - ndv, 2.6);
+             float rim = pow(1.0 - ndv, 4.2);
+
+             vec3 col = mix(coreCol, refl, 0.22 + 0.78 * fresnel);
+             col += vec3(0.16, 0.78, 1.0) * rim * 1.15;
+
+             // Sharp primary glass specular highlight
+             vec3 H1 = normalize(normalize(vec3(-0.4, 0.7, 0.6)) + V);
+             vec3 H2 = normalize(normalize(vec3(0.65, 0.2, 0.72)) + V);
+             col += vec3(0.92, 0.98, 1.0) * pow(max(0.0, dot(N, H1)), 96.0) * 1.35;
+             col += vec3(0.28, 0.86, 1.0) * pow(max(0.0, dot(N, H2)), 48.0) * 0.65;
+
+             float alpha = clamp((0.52 + 0.48 * fresnel) * uAlpha, 0.0, 0.96);
+             outCol = vec4(col, alpha);
+           }`
+        );
+        const glassU = cacheUniforms(glassProg, ['uVP', 'uModel', 'uTime', 'uVel', 'uEye', 'uAlpha']);
+
+        // Build High-Res Procedural Torus Knot (p=2, q=3)
+        function buildTorusKnot(p, q, segU, segV, radius, tube) {
+          const verts = [];
+          const idxs = [];
+          const getPos = (u) => {
+            const cu = Math.cos(u), su = Math.sin(u);
+            const qup = (q / p) * u;
+            const cqp = Math.cos(qup), sqp = Math.sin(qup);
+            const r = radius * (2.0 + cqp) * 0.45;
+            return [r * cu, r * su, radius * sqp * 0.58];
+          };
+          for (let i = 0; i <= segU; i++) {
+            const uFrac = i / segU;
+            const u = uFrac * Math.PI * 2 * p;
+            const p0 = getPos(u);
+            const p1 = getPos(u + 0.005);
+            let tx = p1[0] - p0[0], ty = p1[1] - p0[1], tz = p1[2] - p0[2];
+            const tl = Math.hypot(tx, ty, tz) || 1;
+            tx /= tl; ty /= tl; tz /= tl;
+
+            // Parallel-ish radial frame
+            let nx = p0[0], ny = p0[1], nz = p0[2];
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+            // Binormal B = T x N
+            let bx = ty * nz - tz * ny;
+            let by = tz * nx - tx * nz;
+            let bz = tx * ny - ty * nx;
+            const bl = Math.hypot(bx, by, bz) || 1;
+            bx /= bl; by /= bl; bz /= bl;
+            // Re-orthogonalize N = B x T
+            nx = by * tz - bz * ty;
+            ny = bz * tx - bx * tz;
+            nz = bx * ty - by * tx;
+
+            for (let j = 0; j <= segV; j++) {
+              const vFrac = j / segV;
+              const v = vFrac * Math.PI * 2;
+              const cv = Math.cos(v), sv = Math.sin(v);
+              const nrmX = cv * nx + sv * bx;
+              const nrmY = cv * ny + sv * by;
+              const nrmZ = cv * nz + sv * bz;
+              const vx = p0[0] + tube * nrmX;
+              const vy = p0[1] + tube * nrmY;
+              const vz = p0[2] + tube * nrmZ;
+              verts.push(vx, vy, vz, nrmX, nrmY, nrmZ, uFrac, vFrac);
+            }
+          }
+          const stride = segV + 1;
+          for (let i = 0; i < segU; i++) {
+            for (let j = 0; j < segV; j++) {
+              const a = i * stride + j;
+              const b = (i + 1) * stride + j;
+              const c = (i + 1) * stride + (j + 1);
+              const d = i * stride + (j + 1);
+              idxs.push(a, d, b, b, d, c);
+            }
+          }
+          const vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          const vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+          const ibo = gl.createBuffer();
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idxs), gl.STATIC_DRAW);
+
+          const bpe = 4;
+          const rowBytes = 8 * bpe;
+          const locPos = gl.getAttribLocation(glassProg, 'aPos');
+          const locNrm = gl.getAttribLocation(glassProg, 'aNrm');
+          const locUv = gl.getAttribLocation(glassProg, 'aUv');
+          gl.enableVertexAttribArray(locPos);
+          gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, rowBytes, 0);
+          gl.enableVertexAttribArray(locNrm);
+          gl.vertexAttribPointer(locNrm, 3, gl.FLOAT, false, rowBytes, 3 * bpe);
+          gl.enableVertexAttribArray(locUv);
+          gl.vertexAttribPointer(locUv, 2, gl.FLOAT, false, rowBytes, 6 * bpe);
+          return { vao, count: idxs.length };
+        }
+        const glassKnot = buildTorusKnot(2, 3, 168, 36, 1.0, 0.27);
+
+        // ─── SHADER 3: Hanging 3D Certificate Cards (Glass Bevel + Smooth Paper Curve + Ink Soak) ───
+        const printProg = makeProg(
+          `#version 300 es
+           in vec2 aUv;
+           uniform mat4 uVP;
+           uniform float uRailX;
+           uniform float uW;
+           uniform float uH;
+           uniform float uK;
+           uniform float uR;
+           uniform float uSway;
+           uniform float uFlare;
+           uniform float uHem;
+           out vec2 vUv;
+           out vec3 vNormal;
+           out vec3 vWorldPos;
+
+           void placeOnRail(float x, out vec3 pos, out vec3 nrm){
+             if (abs(uK) < 0.000001) {
+               pos = vec3(x, 0.0, uR);
+               nrm = vec3(0.0, 0.0, 1.0);
+             } else {
+               float kx = uK * x;
+               float sk = sin(kx);
+               float halfS = sin(kx * 0.5);
+               pos = vec3(sk / uK, 0.0, uR - 2.0 * halfS * halfS / uK);
+               nrm = vec3(sk, 0.0, cos(kx));
+             }
+           }
+
+           void main(){
+             vUv = aUv;
+             float loose = pow(aUv.y, 1.7);
+             float x = uRailX + (aUv.x - 0.5) * uW + uSway * loose;
+             vec3 p, n;
+             placeOnRail(x, p, n);
+             p += n * (uFlare * loose);
+             p.y = -uH * aUv.y + uHem * aUv.y * aUv.y;
+             vWorldPos = p;
+             vNormal = normalize(n + vec3(0.0, 0.14 * loose, 0.0));
+             gl_Position = uVP * vec4(p, 1.0);
+           }`,
+          `#version 300 es
+           precision highp float;
+           in vec2 vUv;
+           in vec3 vNormal;
+           in vec3 vWorldPos;
+           uniform sampler2D uTexA;
+           uniform sampler2D uTexB;
+           uniform float uTexAspectA;
+           uniform float uTexAspectB;
+           uniform float uPrintAspect;
+           uniform float uRoll;
+           uniform float uFrontGlow;
+           uniform float uSoakOn;
+           uniform float uSoakE;
+           uniform float uSoakElapsed;
+           uniform vec2 uSoakOrigin;
+           uniform float uPrintScreenH;
+           uniform float uTime;
+           uniform vec3 uEye;
+           out vec4 outCol;
+
+           vec2 coverUv(vec2 uv, float ta, float pa){
+             vec2 outUv = uv;
+             if (abs(ta - pa) < 0.01) return clamp(outUv, 0.002, 0.998);
+             if (ta > pa) {
+               float s = pa / ta;
+               outUv.x = (1.0 - s) * 0.5 + uv.x * s;
+             } else {
+               float s = ta / pa;
+               outUv.y = (1.0 - s) * 0.5 + uv.y * s;
+             }
+             return clamp(outUv, 0.002, 0.998);
+           }
+
+           vec3 sampleBlur(sampler2D tex, vec2 uv, float spread, float ta, float pa){
+             vec2 cUv = coverUv(uv, ta, pa);
+             if (spread <= 1.02) return texture(tex, cUv).rgb;
+             vec2 dx = dFdx(cUv) * (1.0 + 0.42 * (spread - 1.0));
+             vec2 dy = dFdy(cUv) * (1.0 + 0.42 * (spread - 1.0));
+             vec3 acc = vec3(0.0);
+             for (int i = 0; i < 10; i++) {
+               float fi = float(i);
+               float ang = fi * 2.39996;
+               float rad = sqrt((fi + 0.5) / 10.0) * 0.62 * (spread - 1.0);
+               vec2 off = vec2(cos(ang), sin(ang)) * rad / max(uPrintScreenH, 100.0);
+               acc += textureGrad(tex, clamp(cUv + off, 0.002, 0.998), dx, dy).rgb;
+             }
+             return acc * 0.1;
+           }
+
+           void main(){
+             if (vUv.y > 1.0 - uRoll) discard;
+             vec2 uv = gl_FrontFacing ? vUv : vec2(1.0 - vUv.x, vUv.y);
+
+             vec3 col;
+             if (uSoakOn > 0.5) {
+               vec2 pt = vec2(uv.x * uPrintAspect, uv.y);
+               vec2 dVec = pt - uSoakOrigin;
+               float dist = length(dVec);
+               float ang = atan(dVec.y, dVec.x);
+               float farD = length(vec2(uPrintAspect, 1.0)) + 0.5;
+               float front = mix(-0.31, farD + 0.38, uSoakE);
+               float wave = 0.03 * (1.0 - 0.7 * uSoakE);
+               float d = dist - front - wave * sin(3.0 * ang + uTime * 0.7);
+               float band = d > 0.0 ? 0.5 : 0.34;
+               float w0 = 1.0 - smoothstep(0.0, band, abs(d));
+               float wet = w0 * w0 * smoothstep(0.0, 1.0, uSoakElapsed / 0.14);
+               vec2 push = normalize(dVec + 0.0001) * wet * 0.02;
+               vec2 pushedUv = uv + vec2(push.x / max(uPrintAspect, 0.1), push.y);
+               float spread = 1.0 + (pow(2.0, 3.7 * wet) - 1.0) * (uPrintScreenH / 600.0);
+               vec3 oldC = sampleBlur(uTexA, pushedUv, spread, uTexAspectA, uPrintAspect);
+               vec3 newC = sampleBlur(uTexB, pushedUv, spread, uTexAspectB, uPrintAspect);
+               float oldShare = smoothstep(-0.26, 0.26, d);
+               col = mix(newC, oldC, oldShare);
+             } else {
+               col = texture(uTexA, coverUv(uv, uTexAspectA, uPrintAspect)).rgb;
+             }
+
+             vec3 nrm = normalize(gl_FrontFacing ? vNormal : -vNormal);
+             vec3 V = normalize(uEye - vWorldPos);
+             float shade = 0.92 + 0.12 * dot(nrm, normalize(vec3(-0.35, 0.42, 0.84)));
+             col *= shade;
+
+             // Electric-blue liquid glass specular sheen & razor-thin border glow
+             float edgeDist = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+             float edgeLine = 1.0 - smoothstep(0.003, 0.012, edgeDist);
+             float fresnel = pow(1.0 - clamp(dot(nrm, V), 0.0, 1.0), 3.2);
+             vec3 glassTint = mix(vec3(0.14, 0.56, 1.0), vec3(0.24, 0.88, 1.0), uFrontGlow);
+             col += glassTint * edgeLine * (0.28 + 0.48 * uFrontGlow);
+             col += glassTint * fresnel * 0.16;
+
+             // Subtle dark glass back-face tint
+             if (!gl_FrontFacing) {
+               col = mix(col * 0.52, vec3(0.02, 0.07, 0.16), 0.58);
+             }
+
+             outCol = vec4(col, 1.0);
+           }`
+        );
+        const printU = cacheUniforms(printProg, [
+          'uVP', 'uRailX', 'uW', 'uH', 'uK', 'uR', 'uSway', 'uFlare', 'uHem',
+          'uTexA', 'uTexB', 'uTexAspectA', 'uTexAspectB', 'uPrintAspect',
+          'uRoll', 'uFrontGlow', 'uSoakOn', 'uSoakE', 'uSoakElapsed', 'uSoakOrigin',
+          'uPrintScreenH', 'uTime', 'uEye',
+        ]);
+
+        // ─── SHADER 4: Instanced Dotted Electric-Blue Glass Rail + Marker (1 Draw Call!) ───
+        const railInstProg = makeProg(
+          `#version 300 es
+           in vec2 aPos;
+           in vec4 aCenterSize;   // xyz = world center, w = size
+           in vec4 aRightFade;    // xyz = right dir, w = fade (0..1)
+           uniform mat4 uVP;
+           out float vFade;
+           void main(){
+             vec3 wp = aCenterSize.xyz + aRightFade.xyz * (aPos.x * aCenterSize.w) + vec3(0.0, aPos.y * aCenterSize.w, 0.0);
+             vFade = aRightFade.w;
+             gl_Position = uVP * vec4(wp, 1.0);
+           }`,
+          `#version 300 es
+           precision highp float;
+           in float vFade;
+           uniform vec3 uCol;
+           out vec4 outCol;
+           void main(){
+             float alpha = (1.0 - vFade) * 0.88;
+             if (alpha < 0.01) discard;
+             outCol = vec4(uCol, alpha);
+           }`
+        );
+        const railInstU = cacheUniforms(railInstProg, ['uVP', 'uCol']);
+
+        // Build 12x14 Print Mesh (clockwise front faces)
+        const COLS = 12;
+        const ROWS = 14;
+        const uvVerts = [];
+        const indices = [];
+        for (let r = 0; r <= ROWS; r++) {
+          for (let c = 0; c <= COLS; c++) uvVerts.push(c / COLS, r / ROWS);
+        }
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const a = r * (COLS + 1) + c;
+            const b = a + 1;
+            const d = (r + 1) * (COLS + 1) + c;
+            const e = d + 1;
+            indices.push(a, b, d, b, e, d);
+          }
+        }
+        const printVao = gl.createVertexArray();
+        gl.bindVertexArray(printVao);
+        const pVbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, pVbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvVerts), gl.STATIC_DRAW);
+        const pLoc = gl.getAttribLocation(printProg, 'aUv');
+        gl.enableVertexAttribArray(pLoc);
+        gl.vertexAttribPointer(pLoc, 2, gl.FLOAT, false, 0, 0);
+        const pIbo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pIbo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+        // Instanced Dot & Marker VAOs
+        function makeInstancedPolyVao(pts, maxInstances) {
+          const vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          const vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
+          const locPos = gl.getAttribLocation(railInstProg, 'aPos');
+          gl.enableVertexAttribArray(locPos);
+          gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+          const instBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, maxInstances * 8 * 4, gl.DYNAMIC_DRAW);
+          const locCS = gl.getAttribLocation(railInstProg, 'aCenterSize');
+          const locRF = gl.getAttribLocation(railInstProg, 'aRightFade');
+          gl.enableVertexAttribArray(locCS);
+          gl.vertexAttribPointer(locCS, 4, gl.FLOAT, false, 32, 0);
+          gl.vertexAttribDivisor(locCS, 1);
+          gl.enableVertexAttribArray(locRF);
+          gl.vertexAttribPointer(locRF, 4, gl.FLOAT, false, 32, 16);
+          gl.vertexAttribDivisor(locRF, 1);
+          return { vao, instBuf, count: pts.length / 2, data: new Float32Array(maxInstances * 8), maxInstances };
+        }
+        const decaPts = [];
+        for (let i = 0; i < 10; i++) {
+          const a0 = (i / 10) * Math.PI * 2;
+          const a1 = ((i + 1) / 10) * Math.PI * 2;
+          decaPts.push(0, 0, Math.cos(a1) * 0.5, Math.sin(a1) * 0.5, Math.cos(a0) * 0.5, Math.sin(a0) * 0.5);
+        }
+        const dotInstMesh = makeInstancedPolyVao(decaPts, 512);
+        const sqInstMesh = makeInstancedPolyVao([-0.5, -0.5, 0.5, 0.5, 0.5, -0.5, -0.5, -0.5, -0.5, 0.5, 0.5, 0.5], 4);
+
+        // ─── Texture Helpers & 1:1 Aspect-Matched Certificate Card Compositor (ZERO Text Clipping) ───
+        function hexToRgb01(hex) {
+          const n = parseInt(hex.slice(1), 16);
+          return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+        }
+
+        function createSolidTex(hex) {
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          const [r, g, b] = hexToRgb01(hex).map((v) => Math.round(v * 255));
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([r, g, b, 255]));
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          return tex;
+        }
+
+        function uploadCanvasTex(c) {
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          if (extAniso) gl.texParameterf(gl.TEXTURE_2D, extAniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+          return tex;
+        }
+
+        function drawFittedText(ctx, text, x, y, maxW, maxSize, weight, family) {
+          let size = maxSize;
+          ctx.font = `${weight} ${size}px ${family}`;
+          while (ctx.measureText(text).width > maxW && size > 18) {
+            size -= 2;
+            ctx.font = `${weight} ${size}px ${family}`;
+          }
+          ctx.fillText(text, x, y);
+        }
+
+        function composeCertPoster(spec, artImg) {
+          // Exact 1:1 aspect ratio matching spec.w / spec.h so ZERO text is ever cropped!
+          const scale = 2.5;
+          const cw = Math.round(spec.w * scale);
+          const ch = Math.round(spec.h * scale);
+          const c = document.createElement('canvas');
+          c.width = cw;
+          c.height = ch;
+          const ctx = c.getContext('2d');
+
+          // Deep obsidian-sapphire base
+          ctx.fillStyle = '#060c18';
+          ctx.fillRect(0, 0, cw, ch);
+
+          if (artImg) {
+            const s = Math.max(cw / artImg.width, ch / artImg.height);
+            const dw = artImg.width * s;
+            const dh = artImg.height * s;
+            ctx.save();
+            ctx.globalAlpha = 0.84;
+            ctx.drawImage(artImg, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+            ctx.restore();
+          }
+
+          // Sleek dark liquid-glass veil
+          const grad = ctx.createLinearGradient(0, 0, 0, ch);
+          grad.addColorStop(0, 'rgba(4, 10, 22, 0.78)');
+          grad.addColorStop(0.28, 'rgba(6, 14, 30, 0.24)');
+          grad.addColorStop(0.58, 'rgba(5, 12, 26, 0.36)');
+          grad.addColorStop(0.84, 'rgba(4, 10, 24, 0.90)');
+          grad.addColorStop(1, 'rgba(3, 7, 16, 0.97)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, cw, ch);
+
+          // Subtle electric-blue radial liquid reflection inside card
+          const glow = ctx.createRadialGradient(cw * 0.2, ch * 0.14, 10, cw * 0.25, ch * 0.18, cw * 0.95);
+          glow.addColorStop(0, 'rgba(42, 186, 255, 0.22)');
+          glow.addColorStop(0.6, 'rgba(20, 104, 255, 0.06)');
+          glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, cw, ch);
+
+          const pad = Math.round(cw * 0.075);
+          const safeW = cw - pad * 2;
+
+          // Inner electric-blue glass hairline frame
+          ctx.strokeStyle = 'rgba(72, 198, 255, 0.34)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(14, 14, cw - 28, ch - 28);
+
+          // Top glowing electric-blue bar
+          const barGrad = ctx.createLinearGradient(pad, 0, cw - pad, 0);
+          barGrad.addColorStop(0, '#38e2ff');
+          barGrad.addColorStop(1, '#2078ff');
+          ctx.fillStyle = barGrad;
+          ctx.fillRect(pad, pad, safeW, 5);
+
+          // Top stamp & year
+          ctx.fillStyle = '#dff5ff';
+          ctx.font = '600 22px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(spec.code, pad, pad + 38);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#56d4ff';
+          ctx.fillText(String(spec.year), cw - pad, pad + 38);
+
+          // Verified pill badge
+          ctx.textAlign = 'left';
+          const badgeY = ch - 238;
+          ctx.fillStyle = 'rgba(18, 92, 210, 0.34)';
+          ctx.strokeStyle = 'rgba(66, 210, 255, 0.65)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(pad, badgeY, 242, 36, 18);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#a8efff';
+          ctx.font = '600 16px "JetBrains Mono", monospace';
+          ctx.fillText('VERIFIED ORIGINAL', pad + 20, badgeY + 23);
+
+          // Auto-fitted Crisp Title (2 lines max, guaranteed zero clip!)
+          ctx.fillStyle = '#ffffff';
+          const words = spec.title.split(' ');
+          let l1 = spec.title;
+          let l2 = '';
+          if (words.length >= 2) {
+            const mid = Math.ceil(words.length / 2);
+            l1 = words.slice(0, mid).join(' ');
+            l2 = words.slice(mid).join(' ');
+          }
+          if (!l2) {
+            drawFittedText(ctx, l1, pad, ch - 124, safeW, 48, 800, 'Inter, sans-serif');
+          } else {
+            drawFittedText(ctx, l1, pad, ch - 154, safeW, 46, 800, 'Inter, sans-serif');
+            drawFittedText(ctx, l2, pad, ch - 104, safeW, 46, 800, 'Inter, sans-serif');
+          }
+
+          // Issuer & Click Prompt
+          ctx.fillStyle = 'rgba(176, 216, 255, 0.85)';
+          drawFittedText(ctx, spec.issuer.toUpperCase(), pad, ch - 62, safeW, 21, 600, '"JetBrains Mono", monospace');
+
+          ctx.fillStyle = '#38e2ff';
+          ctx.font = '600 16px "JetBrains Mono", monospace';
+          ctx.fillText('CLICK TO VIEW CERTIFICATE ↗', pad, ch - 30);
+
+          return { canvas: c, dataUrl: c.toDataURL('image/jpeg', 0.88) };
+        }
+
+        // ─── State & Continuous Arc-Length Physics (Silky Smooth!) ───
+        let prints = [];
+        let thumbUrls = [];
+
+        // Continuous arc-length position in px — eliminates all velocity/acceleration jumps!
+        let ringArc = 0;
+        let ringTargetArc = 0;
+        let ringArcVel = 0;
+        let activeGlide = null; // { start, dur, fromArc, toArc }
+
+        // Camera springs
+        const spring = (val, omega) => ({ val, target: val, vel: 0, omega });
+        const spPitch = spring(0, 5.5);
+        const spLift = spring(0, 4.2);
+        const spDist = spring(1600, 4.2);
+        const spPan = spring(0, 4.5);
+
+        let prevArc = null;
+        let prevVelPx = 0;
+
+        // Open / Detail State
+        let openIdx = -1;
+        let openP = 0;
+        let openStart = 0;
+        let openMode = 'closed'; // closed | opening | open | closing
+        let openFromP = 0;
+        let openSlide = 0;
+        let veilVal = 0;
+        let rollStartTimes = [];
+
+        // Soak Transition State
+        let activeThumbSlot = 0;
+        let soakActive = false;
+        let soakStart = 0;
+        let soakFromIdx = 0;
+        let soakToIdx = 0;
+        let soakOrigin = [0.2, 1.15];
+        let soakQueued = null;
+
+        // Layout Metrics
+        let W = window.innerWidth;
+        let H = window.innerHeight;
+        let tier = 'wide';
+        let S = 1;
+        let H0 = 460;
+        let U = 1;
+        let R = 720;
+        let CIRC = 4520;
+        let D_NEAR = 1520;
+        let railDots = [];
+
+        const numbersEl = document.getElementById('numbers');
+        let numberSpans = [];
+
+        function wrapSigned(dx, len) {
+          let r = ((dx % len) + len) % len;
+          if (r > len * 0.5) r -= len;
+          return r;
+        }
+
+        function nearestPrintIndex(arc) {
+          let best = 0;
+          let bestDist = Infinity;
+          for (let i = 0; i < prints.length; i++) {
+            const d = Math.abs(wrapSigned(prints[i].centerPx - arc, CIRC));
+            if (d < bestDist) {
+              bestDist = d;
+              best = i;
+            }
+          }
+          return best;
+        }
+
+        function snapArcToIndex(arc, idx) {
+          const targetCenter = prints[idx].centerPx;
+          const delta = wrapSigned(targetCenter - arc, CIRC);
+          return arc + delta;
+        }
+
+        function initPrints(specList) {
+          prints.forEach((p) => {
+            if (p.tex) gl.deleteTexture(p.tex);
+          });
+          thumbUrls.forEach((u) => {
+            if (u.startsWith('blob:')) URL.revokeObjectURL(u);
+          });
+          thumbUrls = [];
+
+          prints = specList.map((spec, idx) => ({
+            ...spec,
+            idx,
+            tex: createSolidTex(spec.ph || '#0a162b'),
+            texAspect: spec.w / spec.h,
+            thumbUrl: '',
+            sway: 0,
+            swayVel: 0,
+            flare: 0,
+            flareVel: 0,
+            roll: 0,
+            centerPx: 0,
+            wPx: 260,
+            hPx: 380,
+            gapPx: 50,
+          }));
+
+          numbersEl.innerHTML = '';
+          numberSpans = prints.map((_, i) => {
+            const sp = document.createElement('span');
+            sp.className = 'num-tag';
+            sp.textContent = String(i + 1).padStart(2, '0');
+            numbersEl.appendChild(sp);
+            return sp;
+          });
+
+          rebuildLayout(true);
+
+          // Center cleanly on Print 01 at start
+          if (prints.length) {
+            ringArc = ringTargetArc = prints[0].centerPx;
+            ringArcVel = 0;
+            prevArc = ringArc;
+          }
+
+          // Load bespoke CSE artworks & composite 1:1 aspect-matched textures
+          const uniqueArts = [...new Set(prints.map((p) => p.art).filter(Boolean))];
+          uniqueArts.forEach((src) => {
+            const img = new Image();
+            img.onload = () => {
+              prints.forEach((p) => {
+                if (p.art === src && !p.customFile) {
+                  const { canvas: c, dataUrl } = composeCertPoster(p, img);
+                  gl.deleteTexture(p.tex);
+                  p.tex = uploadCanvasTex(c);
+                  p.texAspect = c.width / c.height;
+                  p.thumbUrl = dataUrl;
+                  if (openIdx >= 0) refreshThumbs();
+                }
+              });
+            };
+            img.src = src;
+          });
+        }
+
+        function rebuildLayout(snapSprings = false) {
+          const prevFront = prints.length ? nearestPrintIndex(ringArc) : 0;
+          W = window.innerWidth;
+          H = window.innerHeight;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(W * dpr));
+          canvas.height = Math.max(1, Math.floor(H * dpr));
+          gl.viewport(0, 0, canvas.width, canvas.height);
+
+          tier = W <= 960 ? 'tall' : 'wide';
+          if (tier === 'tall') {
+            S = Math.min((0.46 * H) / 460, W / 420);
+          } else {
+            S = Math.min(W / 1220, Math.min(0.54 * H, Math.max(520, 0.32 * W)) / 460);
+          }
+          H0 = 460 * S;
+          U = Math.max(S, 0.72);
+          D_NEAR = (H / 2) / Math.tan(Math.PI / 12);
+
+          let run = 0;
+          prints.forEach((p) => {
+            p.wPx = p.w * S;
+            p.hPx = p.h * S;
+            p.gapPx = p.gap * S;
+            p.centerPx = run + p.wPx * 0.5;
+            run += p.wPx + p.gapPx;
+          });
+          CIRC = Math.max(run, 2 * Math.PI * 440 * S);
+          R = CIRC / (2 * Math.PI);
+
+          // Evenly spaced rail dots (instanced)
+          railDots = [];
+          const dotCount = Math.min(dotInstMesh.maxInstances, Math.max(72, Math.round(CIRC / (20 * U))));
+          for (let i = 0; i < dotCount; i++) {
+            railDots.push((CIRC * i) / dotCount);
+          }
+
+          if (prints.length) {
+            ringArc = ringTargetArc = prints[prevFront].centerPx;
+            prevArc = ringArc;
+          }
+          if (snapSprings) {
+            spLift.val = spLift.target = -H0 * 0.54;
+            spDist.val = spDist.target = R + D_NEAR;
+            spPitch.val = spPitch.target = 0;
+            spPan.val = spPan.target = 0;
+          }
+        }
+
+        // ─── Matrix Utilities ───
+        function makePerspective(fovRad, aspect, near, far, shiftY) {
+          const f = 1 / Math.tan(fovRad / 2);
+          const nf = 1 / (near - far);
+          const m = new Float32Array(16);
+          m[0] = f / aspect;
+          m[5] = f;
+          m[9] = shiftY;
+          m[10] = (far + near) * nf;
+          m[11] = -1;
+          m[14] = 2 * far * near * nf;
+          return m;
+        }
+
+        function makeView(ex, ey, ez, tx, ty, tz) {
+          let zx = ex - tx, zy = ey - ty, zz = ez - tz;
+          const zl = Math.hypot(zx, zy, zz) || 1;
+          zx /= zl; zy /= zl; zz /= zl;
+          let xx = zz, xy = 0, xz = -zx;
+          const xl = Math.hypot(xx, xy, xz);
+          if (xl < 1e-5) { xx = 1; xy = 0; xz = 0; } else { xx /= xl; xz /= xl; }
+          const yx = zy * xz - zz * xy;
+          const yy = zz * xx - zx * xz;
+          const yz = zx * xy - zy * xx;
+          return new Float32Array([
+            xx, yx, zx, 0,
+            xy, yy, zy, 0,
+            xz, yz, zz, 0,
+            -(xx * ex + xy * ey + xz * ez),
+            -(yx * ex + yy * ey + yz * ez),
+            -(zx * ex + zy * ey + zz * ez),
+            1,
+          ]);
+        }
+
+        function makeModelMatrix(tx, ty, tz, rx, ry, rz, sc) {
+          const cx = Math.cos(rx), sx = Math.sin(rx);
+          const cy = Math.cos(ry), sy = Math.sin(ry);
+          const cz = Math.cos(rz), sz = Math.sin(rz);
+          // R = Ry * Rx * Rz * scale
+          const m00 = (cy * cz + sy * sx * sz) * sc;
+          const m01 = (cx * sz) * sc;
+          const m02 = (-sy * cz + cy * sx * sz) * sc;
+          const m10 = (-cy * sz + sy * sx * cz) * sc;
+          const m11 = (cx * cz) * sc;
+          const m12 = (sy * sz + cy * sx * cz) * sc;
+          const m20 = (sy * cx) * sc;
+          const m21 = (-sx) * sc;
+          const m22 = (cy * cx) * sc;
+          return new Float32Array([
+            m00, m01, m02, 0,
+            m10, m11, m12, 0,
+            m20, m21, m22, 0,
+            tx, ty, tz, 1,
+          ]);
+        }
+
+        function mulMat4(a, b) {
+          const out = new Float32Array(16);
+          for (let c = 0; c < 4; c++) {
+            for (let r = 0; r < 4; r++) {
+              out[c * 4 + r] =
+                a[r] * b[c * 4] +
+                a[4 + r] * b[c * 4 + 1] +
+                a[8 + r] * b[c * 4 + 2] +
+                a[12 + r] * b[c * 4 + 3];
+            }
+          }
+          return out;
+        }
+
+        function projectToScreen(vp, x, y, z) {
+          const cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12];
+          const cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13];
+          const cz = vp[2] * x + vp[6] * y + vp[10] * z + vp[14];
+          const cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+          if (cw <= 0.001) return null;
+          return {
+            x: ((cx / cw) * 0.5 + 0.5) * W,
+            y: (0.5 - (cy / cw) * 0.5) * H,
+            z: cz / cw,
+            w: cw,
+          };
+        }
+
+        // ─── Caption Updates ───
+        const capCountEl = document.getElementById('capCount');
+        const capTitleEl = document.getElementById('capTitle');
+        let lastCapIdx = -1;
+
+        function updateCaption(idx, animate = true) {
+          const N = prints.length;
+          if (!N) return;
+          const i = ((idx % N) + N) % N;
+          if (i === lastCapIdx && animate) return;
+          lastCapIdx = i;
+          capCountEl.textContent = `${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+          capTitleEl.textContent = prints[i].title;
+          if (animate && !RM) {
+            capTitleEl.animate(
+              [{ transform: 'translateY(100%)', opacity: 0 }, { transform: 'translateY(0%)', opacity: 1 }],
+              { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            );
+          }
+        }
+
+        // ─── Open / Close Certificate Detail + Live Original Document Preview ───
+        const projectEl = document.getElementById('project');
+        const thumbsEl = document.getElementById('thumbs');
+        const inlinePreview = document.getElementById('inlinePreview');
+        const btnFullscreenDoc = document.getElementById('btnFullscreenDoc');
+        const btnNewTabDoc = document.getElementById('btnNewTabDoc');
+        const btnVerifyCert = document.getElementById('btnVerifyCert');
+
+        function getOpenBox(p) {
+          if (tier === 'wide') {
+            const zoom = Math.max(1, Math.min((0.66 * H) / p.hPx, (0.34 * W) / p.wPx));
+            return { zoom, cx: 0.24 * W, top: H / 2 - zoom * (p.hPx / 2 + 12 * U), thumbGap: 16 };
+          }
+          const zoom = Math.min((0.36 * H) / p.hPx, (0.6 * W) / p.wPx);
+          return { zoom, cx: W * 0.5, top: 82, thumbGap: 10 };
+        }
+
+        function renderInlineOriginal(p) {
+          if (p.fileUrl) {
+            if (p.fileType === 'pdf') {
+              inlinePreview.innerHTML =
+                `<span class="preview-tag">Original PDF Certificate</span>` +
+                `<iframe src="${p.fileUrl}#toolbar=0&navpanes=0&view=FitH" title="${p.title} Original Certificate"></iframe>`;
+            } else {
+              inlinePreview.innerHTML =
+                `<span class="preview-tag">Original Certificate Image</span>` +
+                `<img src="${p.fileUrl}" alt="${p.title} Original Certificate" id="inlineOrigImg" />`;
+              const im = document.getElementById('inlineOrigImg');
+              if (im) im.addEventListener('click', () => openDocModal(p));
+            }
+          } else if (p.customUrl) {
+            inlinePreview.innerHTML =
+              `<span class="preview-tag">Loaded Photo</span>` +
+              `<img src="${p.customUrl}" alt="${p.title}" id="inlineOrigImg" />`;
+            const im = document.getElementById('inlineOrigImg');
+            if (im) im.addEventListener('click', () => openDocModal({ ...p, fileUrl: p.customUrl, fileType: 'image' }));
+          }
+        }
+
+        function fillProjectText(idx) {
+          const p = prints[idx];
+          document.getElementById('pNo').textContent = `VERIFIED CERT ${String(idx + 1).padStart(2, '0')} / ${String(prints.length).padStart(2, '0')}`;
+          document.getElementById('pTitle').textContent = p.title;
+          document.getElementById('fIssuer').textContent = p.issuer;
+          document.getElementById('fDomain').textContent = p.domain || 'Computer Science';
+          document.getElementById('fYear').textContent = String(p.year || 2026);
+          document.getElementById('pNote').textContent = p.note || '';
+
+          renderInlineOriginal(p);
+
+          const rawUrl = p.fileUrl || p.customUrl;
+          if (rawUrl) {
+            btnFullscreenDoc.style.display = 'inline-flex';
+            btnFullscreenDoc.onclick = () => openDocModal({ ...p, fileUrl: rawUrl, fileType: p.fileType || 'image' });
+            btnNewTabDoc.style.display = 'inline-flex';
+            btnNewTabDoc.href = rawUrl;
+          } else {
+            btnFullscreenDoc.style.display = 'none';
+            btnNewTabDoc.style.display = 'none';
+          }
+
+          if (p.verifyUrl) {
+            btnVerifyCert.style.display = 'inline-flex';
+            btnVerifyCert.href = p.verifyUrl;
+          } else {
+            btnVerifyCert.style.display = 'none';
+          }
+        }
+
+        function refreshThumbs() {
+          if (openIdx < 0) return;
+          thumbsEl.innerHTML = '';
+          const N = prints.length;
+          const count = Math.min(4, N);
+          for (let s = 0; s < count; s++) {
+            const pIdx = (openIdx + s) % N;
+            const p = prints[pIdx];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'thumb-btn' + (s === activeThumbSlot ? ' is-active' : '');
+            btn.style.backgroundImage = p.thumbUrl ? `url("${p.thumbUrl}")` : 'none';
+            btn.style.backgroundColor = p.ph;
+            btn.setAttribute('aria-label', p.title);
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              triggerSoak(s, pIdx);
+            });
+            thumbsEl.appendChild(btn);
+          }
+        }
+
+        function triggerSoak(slot, targetIdx) {
+          if (openIdx < 0) return;
+          if (soakActive) {
+            soakQueued = { slot, targetIdx };
+            return;
+          }
+          const currentShown = soakToIdx;
+          if (targetIdx === currentShown) return;
+
+          activeThumbSlot = slot;
+          thumbsEl.querySelectorAll('.thumb-btn').forEach((b, i) => b.classList.toggle('is-active', i === slot));
+
+          const p = prints[openIdx];
+          const box = getOpenBox(p);
+          const ox = (slot * 78 + 34) / (box.zoom * p.hPx);
+          const oy = 1 + (box.thumbGap + 25) / (box.zoom * p.hPx);
+
+          soakFromIdx = currentShown;
+          soakToIdx = targetIdx;
+          soakOrigin = [ox, oy];
+          soakStart = performance.now() / 1000;
+          soakActive = true;
+          fillProjectText(targetIdx);
+          updateCaption(targetIdx, true);
+        }
+
+        function startGlideToArc(targetArc, duration = 0.95) {
+          if (RM) {
+            ringArc = ringTargetArc = targetArc;
+            ringArcVel = 0;
+            activeGlide = null;
+            return;
+          }
+          ringTargetArc = targetArc;
+          activeGlide = {
+            start: performance.now() / 1000,
+            dur: duration,
+            fromArc: ringArc,
+            toArc: targetArc,
+          };
+        }
+
+        function openPrint(idx) {
+          const N = prints.length;
+          if (!N) return;
+          const targetIdx = ((idx % N) + N) % N;
+          const snappedArc = snapArcToIndex(ringArc, targetIdx);
+          startGlideToArc(snappedArc, 0.95);
+
+          openIdx = targetIdx;
+          openMode = 'opening';
+          openFromP = openP;
+          openStart = performance.now() / 1000;
+          openSlide = 0;
+          activeThumbSlot = 0;
+          soakActive = false;
+          soakFromIdx = targetIdx;
+          soakToIdx = targetIdx;
+
+          rollStartTimes = prints.map((_, i) => {
+            if (i === targetIdx) return -1;
+            const d = Math.min(Math.abs(i - targetIdx), N - Math.abs(i - targetIdx));
+            return Math.min(d, 5) * 0.045;
+          });
+
+          fillProjectText(targetIdx);
+          refreshThumbs();
+          projectEl.inert = false;
+          thumbsEl.inert = false;
+          projectEl.classList.add('is-open');
+          thumbsEl.classList.add('is-open');
+          document.body.classList.add('is-open');
+          updateCaption(targetIdx, true);
+        }
+
+        let wheelIgnoreUntil = 0;
+        function closePrint() {
+          if (openMode === 'closed' || openMode === 'closing') return;
+          openMode = 'closing';
+          openFromP = openP;
+          openStart = performance.now() / 1000;
+          spPitch.target = 0;
+
+          projectEl.inert = true;
+          thumbsEl.inert = true;
+          projectEl.classList.remove('is-open');
+          thumbsEl.classList.remove('is-open');
+          document.body.classList.remove('is-open');
+          // Clear heavy iframe after panel fades out
+          setTimeout(() => {
+            if (openMode === 'closed') inlinePreview.innerHTML = '<span class="preview-tag">Original Certificate</span>';
+          }, 420);
+          canvas.focus({ preventScroll: true });
+        }
+
+        document.getElementById('btnReturn').addEventListener('click', closePrint);
+        document.getElementById('btnCloseX').addEventListener('click', closePrint);
+        document.getElementById('captionBtn').addEventListener('click', () => {
+          openPrint(nearestPrintIndex(ringArc));
+        });
+        document.getElementById('btnQuickOpen').addEventListener('click', () => {
+          const active = openIdx >= 0 ? prints[soakToIdx] : prints[nearestPrintIndex(ringArc)];
+          if (active && (active.fileUrl || active.customUrl)) {
+            openDocModal({ ...active, fileUrl: active.fileUrl || active.customUrl, fileType: active.fileType || 'image' });
+          }
+        });
+
+        // ─── Fullscreen Original Certificate Lightbox ───
+        const docModal = document.getElementById('docModal');
+        const docBody = document.getElementById('docBody');
+        function openDocModal(p) {
+          document.getElementById('docTitle').textContent = `${p.title} — ${p.issuer}`;
+          document.getElementById('docRawLink').href = p.fileUrl;
+          docBody.innerHTML =
+            p.fileType === 'pdf'
+              ? `<iframe src="${p.fileUrl}#view=FitH" title="${p.title} Original Certificate"></iframe>`
+              : `<img src="${p.fileUrl}" alt="${p.title} Original Certificate" />`;
+          docModal.classList.add('is-open');
+          docModal.setAttribute('aria-hidden', 'false');
+        }
+        function closeDocModal() {
+          docModal.classList.remove('is-open');
+          docModal.setAttribute('aria-hidden', 'true');
+          docBody.innerHTML = '';
+        }
+        document.getElementById('docCloseBtn').addEventListener('click', closeDocModal);
+        docModal.addEventListener('click', (e) => {
+          if (e.target === docModal) closeDocModal();
+        });
+
+        // ─── Front / Top View Toggle ───
+        const btnView = document.getElementById('btnView');
+        let isTopView = false;
+        btnView.addEventListener('click', () => {
+          if (openMode !== 'closed') closePrint();
+          isTopView = !isTopView;
+          spPitch.target = isTopView ? (66 * Math.PI) / 180 : 0;
+          btnView.textContent = isTopView ? 'FRONT VIEW' : 'TOP VIEW';
+        });
+
+        // ─── Visitor Local Photo Loader ───
+        const fileInput = document.getElementById('fileInput');
+        document.getElementById('btnLoad').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+        window.addEventListener('dragover', (e) => e.preventDefault());
+        window.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+        });
+
+        function handleFiles(fileList) {
+          const files = Array.from(fileList).filter((f) => f.type.startsWith('image/')).slice(0, 18);
+          if (!files.length) return;
+          Promise.all(
+            files.map(
+              (f) =>
+                new Promise((res) => {
+                  const url = URL.createObjectURL(f);
+                  const img = new Image();
+                  img.onload = () => {
+                    const maxDim = 1400;
+                    const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    const c = document.createElement('canvas');
+                    c.width = Math.max(1, Math.round(img.width * sc));
+                    c.height = Math.max(1, Math.round(img.height * sc));
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    const asp = clamp(c.width / c.height, 0.65, 1.35);
+                    const hDesign = 396;
+                    const wDesign = Math.round(hDesign * asp);
+                    res({
+                      title: f.name.replace(/\.[^.]+$/, '').toUpperCase(),
+                      issuer: 'LOCAL UPLOAD',
+                      domain: 'Custom Print',
+                      year: new Date().getFullYear(),
+                      w: wDesign,
+                      h: hDesign,
+                      gap: 54,
+                      ph: '#0a162b',
+                      customFile: true,
+                      customCanvas: c,
+                      customUrl: url,
+                      note: 'Loaded locally in your browser session — never uploaded to any server.',
+                    });
+                  };
+                  img.src = url;
+                })
+            )
+          ).then((items) => {
+            if (openIdx >= 0) closePrint();
+            initPrints(items);
+            prints.forEach((p, i) => {
+              gl.deleteTexture(p.tex);
+              p.tex = uploadCanvasTex(items[i].customCanvas);
+              p.texAspect = items[i].customCanvas.width / items[i].customCanvas.height;
+              p.thumbUrl = items[i].customUrl;
+              thumbUrls.push(items[i].customUrl);
+            });
+            updateCaption(0, false);
+          });
+        }
+
+        // ─── Smooth Input Handling (Wheel, Drag, Hover, Click, Keyboard) ───
+        let settleTimer = null;
+        function scheduleGentleMagnet(delayMs = 340) {
+          clearTimeout(settleTimer);
+          settleTimer = setTimeout(() => {
+            if (!dragging && openMode === 'closed' && !activeGlide) {
+              const nearest = nearestPrintIndex(ringTargetArc);
+              ringTargetArc = snapArcToIndex(ringTargetArc, nearest);
+            }
+          }, delayMs);
+        }
+
+        window.addEventListener(
+          'wheel',
+          (e) => {
+            if (e.ctrlKey || docModal.classList.contains('is-open')) return;
+            // Allow scrolling inside PDF preview if cursor is over detail card
+            if (openMode === 'open' && e.target.closest('.detail-glass-card')) return;
+            e.preventDefault();
+
+            const now = performance.now() / 1000;
+            if (openMode === 'open' || openMode === 'opening') {
+              closePrint();
+              wheelIgnoreUntil = now + 0.65;
+              return;
+            }
+            if (now < wheelIgnoreUntil) return;
+
+            activeGlide = null;
+            let d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            if (e.deltaMode === 1) d *= 32;
+            else if (e.deltaMode === 2) d *= H * 0.7;
+            // Clamp huge trackpad spikes for butter-smooth pacing
+            d = clamp(d, -160, 160);
+            ringTargetArc += d * 0.92;
+            scheduleGentleMagnet(360);
+          },
+          { passive: false }
+        );
+
+        let ptrDown = false;
+        let dragging = false;
+        let downX = 0, downY = 0;
+        let dragStartArc = 0;
+        let dragStartPitch = 0;
+        let smoothedDragVel = 0;
+        let lastDragX = 0;
+        let lastDragT = 0;
+
+        canvas.addEventListener('pointerdown', (e) => {
+          ptrDown = true;
+          dragging = false;
+          activeGlide = null;
+          clearTimeout(settleTimer);
+          downX = lastDragX = e.clientX;
+          downY = e.clientY;
+          dragStartArc = ringArc;
+          dragStartPitch = spPitch.target;
+          smoothedDragVel = 0;
+          lastDragT = performance.now() / 1000;
+          canvas.setPointerCapture(e.pointerId);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!ptrDown) {
+            // Hover cursor feedback over cards
+            if (openMode === 'closed') {
+              const hit = hitTestPrints(e.clientX, e.clientY);
+              canvas.classList.toggle('is-pointer', hit >= 0);
+            } else {
+              canvas.classList.remove('is-pointer');
+            }
+            return;
+          }
+
+          const dx = e.clientX - downX;
+          const dy = e.clientY - downY;
+          if (!dragging && Math.hypot(dx, dy) > 5) {
+            dragging = true;
+            canvas.classList.add('is-dragging');
+          }
+          if (!dragging || openMode !== 'closed') return;
+
+          const now = performance.now() / 1000;
+          const dt = Math.max(0.006, now - lastDragT);
+          const instVel = -(e.clientX - lastDragX) * 1.15 / dt;
+          // Exponential moving average for ultra-smooth coast velocity
+          smoothedDragVel = smoothedDragVel * 0.65 + instVel * 0.35;
+          lastDragX = e.clientX;
+          lastDragT = now;
+
+          ringTargetArc = dragStartArc - dx * 1.15;
+          spPitch.target = clamp(dragStartPitch + dy * (0.24 * Math.PI) / 180, (-65 * Math.PI) / 180, (74 * Math.PI) / 180);
+          isTopView = spPitch.target > 0.5;
+          btnView.textContent = isTopView ? 'FRONT VIEW' : 'TOP VIEW';
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+          if (!ptrDown) return;
+          ptrDown = false;
+          canvas.classList.remove('is-dragging');
+
+          if (dragging) {
+            dragging = false;
+            if (openMode === 'closed') {
+              // Silky momentum glide on release, snapping gently to closest card
+              const coastArc = ringTargetArc + clamp(smoothedDragVel * 0.28, -CIRC * 0.45, CIRC * 0.45);
+              const nearest = nearestPrintIndex(coastArc);
+              ringTargetArc = snapArcToIndex(coastArc, nearest);
+            }
+            return;
+          }
+
+          // Click handling
+          if (openMode === 'open' || openMode === 'opening') {
+            // Clicking the opened 3D certificate on the left launches the Fullscreen Original Viewer!
+            const p = prints[soakToIdx >= 0 ? soakToIdx : openIdx];
+            const box = getOpenBox(prints[openIdx]);
+            const cardW = prints[openIdx].wPx * box.zoom;
+            const cardH = prints[openIdx].hPx * box.zoom;
+            const inCard =
+              e.clientX >= box.cx - cardW * 0.5 &&
+              e.clientX <= box.cx + cardW * 0.5 &&
+              e.clientY >= box.top &&
+              e.clientY <= box.top + cardH;
+            if (inCard && p && (p.fileUrl || p.customUrl)) {
+              openDocModal({ ...p, fileUrl: p.fileUrl || p.customUrl, fileType: p.fileType || 'image' });
+            } else {
+              closePrint();
+            }
+            return;
+          }
+
+          const hit = hitTestPrints(e.clientX, e.clientY);
+          if (hit >= 0) openPrint(hit);
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (docModal.classList.contains('is-open')) {
+            if (e.key === 'Escape') closeDocModal();
+            return;
+          }
+          if (e.key === 'Escape' && openMode !== 'closed') {
+            closePrint();
+            return;
+          }
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) {
+            return;
+          }
+          if (openMode !== 'closed') return;
+
+          const curIdx = nearestPrintIndex(ringTargetArc);
+          if (e.key === 'ArrowRight') {
+            const next = (curIdx + 1) % prints.length;
+            startGlideToArc(snapArcToIndex(ringArc, next), 0.72);
+          } else if (e.key === 'ArrowLeft') {
+            const prev = (curIdx - 1 + prints.length) % prints.length;
+            startGlideToArc(snapArcToIndex(ringArc, prev), 0.72);
+          } else if (e.key === 'ArrowDown') {
+            spPitch.target = clamp(spPitch.target + (14 * Math.PI) / 180, (-65 * Math.PI) / 180, (74 * Math.PI) / 180);
+          } else if (e.key === 'ArrowUp') {
+            spPitch.target = clamp(spPitch.target - (14 * Math.PI) / 180, (-65 * Math.PI) / 180, (74 * Math.PI) / 180);
+          } else if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPrint(curIdx);
+          }
+        });
+
+        // ─── Hit Testing ───
+        let lastVP = new Float32Array(16);
+        let lastCurK = 1 / 720;
+
+        function hitTestPrints(mx, my) {
+          let best = -1;
+          let bestZ = Infinity;
+          for (let i = 0; i < prints.length; i++) {
+            const p = prints[i];
+            const dx = wrapSigned(p.centerPx - ringArc, CIRC);
+            const ang = dx / R;
+            if (Math.cos(ang) < 0.12) continue;
+            const placeX = (x) => {
+              if (Math.abs(lastCurK) < 1e-6) return [x, R];
+              const kx = lastCurK * x;
+              const hs = Math.sin(kx * 0.5);
+              return [Math.sin(kx) / lastCurK, R - (2 * hs * hs) / lastCurK];
+            };
+            const [x0, z0] = placeX(dx - p.wPx * 0.5);
+            const [x1, z1] = placeX(dx + p.wPx * 0.5);
+            const tl = projectToScreen(lastVP, x0, 0, z0);
+            const tr = projectToScreen(lastVP, x1, 0, z1);
+            const bl = projectToScreen(lastVP, x0, -p.hPx, z0);
+            const br = projectToScreen(lastVP, x1, -p.hPx, z1);
+            if (!tl || !tr || !bl || !br) continue;
+            const minX = Math.min(tl.x, tr.x, bl.x, br.x);
+            const maxX = Math.max(tl.x, tr.x, bl.x, br.x);
+            const minY = Math.min(tl.y, tr.y, bl.y, br.y);
+            const maxY = Math.max(tl.y, tr.y, bl.y, br.y);
+            if (mx >= minX && mx <= maxX && my >= minY && my <= maxY && tl.z < bestZ) {
+              bestZ = tl.z;
+              best = i;
+            }
+          }
+          return best;
+        }
+
+        function stepCritSpring(sp, dt) {
+          if (RM) {
+            sp.val = sp.target;
+            sp.vel = 0;
+            return;
+          }
+          const w = sp.omega;
+          const acc = w * w * (sp.target - sp.val) - 2 * w * sp.vel;
+          sp.vel += acc * dt;
+          sp.val += sp.vel * dt;
+        }
+
+        // ─── Boot ───
+        initPrints(DEFAULT_CERTS);
+        updateCaption(0, false);
+        if (document.fonts?.ready) document.fonts.ready.then(() => rebuildLayout(true));
+        window.addEventListener('resize', () => rebuildLayout(true), { passive: true });
+
+        let lastFrameT = performance.now() / 1000;
+        const startT = lastFrameT;
+
+        // ─── Main 60/120fps Butter-Smooth Render Loop ───
+        function frameLoop() {
+          requestAnimationFrame(frameLoop);
+          const now = performance.now() / 1000;
+          const rawDt = clamp(now - lastFrameT, 1 / 240, 1 / 30);
+          lastFrameT = now;
+          const timeSec = now - startT;
+
+          // 2 fixed-stability substeps for ultra-clean physics
+          const subDt = rawDt * 0.5;
+          for (let sub = 0; sub < 2; sub++) {
+            if (activeGlide) {
+              const t = clamp((now - activeGlide.start) / activeGlide.dur, 0, 1);
+              const eased = easeInOutCubic(t);
+              const nextArc = activeGlide.fromArc + (activeGlide.toArc - activeGlide.fromArc) * eased;
+              ringArcVel = (nextArc - ringArc) / subDt;
+              ringArc = nextArc;
+              ringTargetArc = activeGlide.toArc;
+              if (t >= 1) {
+                ringArc = activeGlide.toArc;
+                ringArcVel = 0;
+                activeGlide = null;
+              }
+            } else {
+              // Critically-damped continuous arc spring (zero jerkiness!)
+              const w = dragging ? 18.0 : 7.2;
+              const acc = w * w * (ringTargetArc - ringArc) - 2.0 * w * ringArcVel;
+              ringArcVel += acc * subDt;
+              ringArc += ringArcVel * subDt;
+            }
+
+            if (prevArc === null) {
+              prevArc = ringArc;
+              prevVelPx = 0;
+            }
+            const velPx = (ringArc - prevArc) / subDt;
+            const accPx = clamp((velPx - prevVelPx) / subDt, -14000, 14000);
+            const spin = velPx / Math.max(1, R);
+            prevArc = ringArc;
+            prevVelPx = velPx;
+
+            if (!RM) {
+              for (let i = 0; i < prints.length; i++) {
+                const p = prints[i];
+                const w = 2 * Math.PI * 0.85 * Math.sqrt(H0 / Math.max(60, p.hPx));
+                // Smoothly damped silk-glass sway & outward centrifugal flare
+                p.swayVel += (0.48 * accPx - w * w * p.sway - 2 * 0.58 * w * p.swayVel) * subDt;
+                p.sway = clamp(p.sway + p.swayVel * subDt, -0.35 * p.hPx, 0.35 * p.hPx);
+
+                p.flareVel += (spin * spin * R * 0.72 - w * w * p.flare - 2 * 0.82 * w * p.flareVel) * subDt;
+                p.flare = clamp(p.flare + p.flareVel * subDt, 0, 0.45 * p.hPx);
+              }
+            }
+          }
+
+          // Open / Close Animation
+          if (openMode === 'opening') {
+            const elapsed = now - openStart;
+            const t = RM ? 1 : clamp(elapsed / 1.15, 0, 1);
+            openP = openFromP + (1 - openFromP) * easeOutCubic(t);
+            for (let i = 0; i < prints.length; i++) {
+              if (i === openIdx) prints[i].roll = 0;
+              else {
+                const rt = RM ? 1 : clamp((elapsed - rollStartTimes[i]) / 0.85, 0, 1);
+                prints[i].roll = easeInOutCubic(rt);
+              }
+            }
+            veilVal = approach(veilVal, smoothstep(elapsed / 0.85), 8, rawDt);
+            if (t >= 1) openMode = 'open';
+          } else if (openMode === 'closing') {
+            const elapsed = now - openStart;
+            const tP = RM ? 1 : clamp(elapsed / 1.05, 0, 1);
+            openP = openFromP * (1 - easeInOutCubic(tP));
+            for (let i = 0; i < prints.length; i++) {
+              if (i === openIdx) prints[i].roll = 0;
+              else {
+                const rt = RM ? 1 : clamp((elapsed - 0.1 - rollStartTimes[i]) / 0.85, 0, 1);
+                prints[i].roll = 1 - easeOutCubic(rt);
+              }
+            }
+            veilVal = approach(veilVal, openP, 6, rawDt);
+            if (tP >= 1) {
+              openMode = 'closed';
+              openIdx = -1;
+              openP = 0;
+              for (let i = 0; i < prints.length; i++) prints[i].roll = 0;
+            }
+          } else if (openMode === 'closed') {
+            veilVal = approach(veilVal, 0, 6, rawDt);
+          }
+
+          // Ink Soak Progress
+          let soakE = 0;
+          let soakElapsed = 0;
+          if (soakActive) {
+            soakElapsed = now - soakStart;
+            const t = RM ? 1 : clamp(soakElapsed / 1.25, 0, 1);
+            soakE = easeInOutCubic(t);
+            if (t >= 1) {
+              soakActive = false;
+              soakFromIdx = soakToIdx;
+              if (soakQueued) {
+                const q = soakQueued;
+                soakQueued = null;
+                triggerSoak(q.slot, q.targetIdx);
+              }
+            }
+          }
+
+          // Camera & Springs
+          const pOpen = openP;
+          const flat = pOpen * pOpen;
+          const curK = (1 - flat) / R;
+          lastCurK = curK;
+
+          const basePitch = spPitch.val * (1 - pOpen);
+          const steep = 1 - Math.cos(basePitch);
+          const ringLift = -H0 * (0.54 - 0.30 * steep);
+          const tan15 = Math.tan(Math.PI / 12);
+          let ringDist = Math.max(
+            R + D_NEAR,
+            (2 * R * Math.abs(Math.sin(basePitch)) + H0 * Math.cos(basePitch)) / (0.9 * 2 * tan15)
+          );
+          if (W < H) {
+            ringDist = Math.max(ringDist, (2 * R * Math.abs(Math.sin(basePitch))) / (0.9 * 2 * tan15 * (W / H)));
+          }
+
+          let tgtLift = ringLift;
+          let tgtDist = ringDist;
+          let tgtPan = 0;
+          if (openIdx >= 0) {
+            const op = prints[openIdx];
+            const box = getOpenBox(op);
+            const openDist = R + D_NEAR / box.zoom;
+            const openLift = (box.top - H / 2) / box.zoom;
+            const openPan = (W / 2 - (box.cx + openSlide)) / box.zoom;
+            tgtDist = ringDist + (openDist - ringDist) * pOpen;
+            tgtLift = ringLift + (openLift - ringLift) * pOpen;
+            tgtPan = openPan * pOpen;
+          }
+
+          spLift.target = tgtLift;
+          spDist.target = tgtDist;
+          spPan.target = tgtPan;
+          stepCritSpring(spPitch, rawDt);
+          stepCritSpring(spLift, rawDt);
+          stepCritSpring(spDist, rawDt);
+          stepCritSpring(spPan, rawDt);
+
+          const shiftPx = 0.055 * H0 * (1 - steep) * (1 - pOpen);
+          const shiftNdc = -(shiftPx * 2) / H;
+          const proj = makePerspective(Math.PI / 6, W / H, 20, 16000, shiftNdc);
+          const eyeX = spPan.val;
+          const eyeY = spLift.val + Math.sin(basePitch) * spDist.val;
+          const eyeZ = Math.cos(basePitch) * spDist.val;
+          const view = makeView(eyeX, eyeY, eyeZ, spPan.val, spLift.val, 0);
+          const vp = mulMat4(proj, view);
+          lastVP = vp;
+
+          const frontIdx = nearestPrintIndex(ringArc);
+          if (openMode === 'closed') updateCaption(frontIdx, true);
+
+          // ─── PASS 1: UI Black + Electric-Blue Studio Atmosphere ───
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.BLEND);
+          gl.useProgram(bgProg);
+          gl.uniform2f(bgU.uRes, canvas.width, canvas.height);
+          gl.uniform1f(bgU.uTime, timeSec);
+          gl.uniform1f(bgU.uOpenP, pOpen);
+          gl.uniform1f(bgU.uVel, prevVelPx / 600);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LEQUAL);
+
+          // ─── PASS 2: 3D Electric-Blue Liquid Glass Sculpture (Two-Pass Back + Front Volumetric Glass) ───
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.frontFace(gl.CCW);
+          gl.enable(gl.CULL_FACE);
+
+          const knotScale = R * 0.34 * (1 - 0.22 * pOpen);
+          const knotY = -H0 * 0.52 + Math.sin(timeSec * 0.9) * 14 * S;
+          const knotRotY = timeSec * 0.32 + ringArc / Math.max(1, R) * 0.45;
+          const knotRotX = 0.42 + Math.sin(timeSec * 0.55) * 0.18 + basePitch * 0.25;
+          const knotRotZ = Math.cos(timeSec * 0.42) * 0.12;
+          const knotModel = makeModelMatrix(0, knotY, 0, knotRotX, knotRotY, knotRotZ, knotScale);
+
+          gl.useProgram(glassProg);
+          gl.uniformMatrix4fv(glassU.uVP, false, vp);
+          gl.uniformMatrix4fv(glassU.uModel, false, knotModel);
+          gl.uniform1f(glassU.uTime, timeSec);
+          gl.uniform1f(glassU.uVel, prevVelPx / 600);
+          gl.uniform3f(glassU.uEye, eyeX, eyeY, eyeZ);
+          gl.bindVertexArray(glassKnot.vao);
+
+          // Inner liquid glass back walls
+          gl.depthMask(false);
+          gl.cullFace(gl.FRONT);
+          gl.uniform1f(glassU.uAlpha, 0.36 * (1.0 - 0.62 * pOpen));
+          gl.drawElements(gl.TRIANGLES, glassKnot.count, gl.UNSIGNED_SHORT, 0);
+
+          // Outer refractive liquid glass shell
+          gl.depthMask(true);
+          gl.cullFace(gl.BACK);
+          gl.uniform1f(glassU.uAlpha, 0.94 * (1.0 - 0.58 * pOpen));
+          gl.drawElements(gl.TRIANGLES, glassKnot.count, gl.UNSIGNED_SHORT, 0);
+
+          // ─── PASS 3: Hanging 3D Certificate Cards ───
+          gl.disable(gl.BLEND);
+          gl.frontFace(gl.CW);
+          gl.disable(gl.CULL_FACE);
+
+          gl.useProgram(printProg);
+          gl.uniformMatrix4fv(printU.uVP, false, vp);
+          gl.uniform1f(printU.uK, curK);
+          gl.uniform1f(printU.uR, R);
+          gl.uniform1f(printU.uTime, timeSec);
+          gl.uniform3f(printU.uEye, eyeX, eyeY, eyeZ);
+          gl.uniform1i(printU.uTexA, 0);
+          gl.uniform1i(printU.uTexB, 1);
+          gl.bindVertexArray(printVao);
+
+          for (let i = 0; i < prints.length; i++) {
+            const p = prints[i];
+            const dx = wrapSigned(p.centerPx - ringArc, CIRC);
+            const ang = dx / R;
+            const farF = smoothstep((Math.abs(ang) - Math.PI * 0.52) / (0.35 * Math.PI));
+            const effRoll = Math.max(p.roll, veilVal * farF);
+            if (effRoll >= 0.993) continue;
+
+            const dSway = 0.18 * p.hPx * Math.tanh(p.sway / (0.18 * p.hPx));
+            const dFlare = 0.28 * p.hPx * Math.tanh(p.flare / (0.28 * p.hPx));
+            const hem = ((dSway * dSway + dFlare * dFlare) / (2 * p.hPx)) * 0.65;
+
+            const isThisSoaking = i === openIdx && soakActive;
+            const showA = i === openIdx ? prints[soakFromIdx] : p;
+            const showB = i === openIdx ? prints[soakToIdx] : p;
+
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, isThisSoaking ? showA.tex : showB.tex);
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, showB.tex);
+
+            const frontGlow = i === frontIdx || i === openIdx ? 1.0 : 0.0;
+            const box = i === openIdx ? getOpenBox(p) : { zoom: 1 };
+
+            gl.uniform1f(printU.uRailX, dx);
+            gl.uniform1f(printU.uW, p.wPx);
+            gl.uniform1f(printU.uH, p.hPx);
+            gl.uniform1f(printU.uSway, dSway);
+            gl.uniform1f(printU.uFlare, dFlare);
+            gl.uniform1f(printU.uHem, hem);
+            gl.uniform1f(printU.uRoll, effRoll);
+            gl.uniform1f(printU.uFrontGlow, frontGlow);
+            gl.uniform1f(printU.uPrintAspect, p.wPx / p.hPx);
+            gl.uniform1f(printU.uTexAspectA, showA.texAspect);
+            gl.uniform1f(printU.uTexAspectB, showB.texAspect);
+            gl.uniform1f(printU.uSoakOn, isThisSoaking ? 1 : 0);
+            gl.uniform1f(printU.uSoakE, soakE);
+            gl.uniform1f(printU.uSoakElapsed, soakElapsed);
+            gl.uniform2f(printU.uSoakOrigin, soakOrigin[0], soakOrigin[1]);
+            gl.uniform1f(printU.uPrintScreenH, p.hPx * box.zoom);
+
+            gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+          }
+
+          // ─── PASS 4: Instanced Electric-Blue Dotted Rail & Front Focus Marker (1 Draw Call!) ───
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.useProgram(railInstProg);
+          gl.uniformMatrix4fv(railInstU.uVP, false, vp);
+
+          const dotSize = 5.4 * U;
+          let instCount = 0;
+          const dArr = dotInstMesh.data;
+          for (let i = 0; i < railDots.length; i++) {
+            const dx = wrapSigned(railDots[i] - ringArc, CIRC);
+            const ang = dx / R;
+            const farF = smoothstep((Math.abs(ang) - Math.PI * 0.5) / (0.35 * Math.PI));
+            const fade = Math.max(veilVal * farF, pOpen * 0.55);
+            if (fade > 0.98) continue;
+
+            let cx, cz, nx, nz;
+            if (Math.abs(curK) < 1e-6) {
+              cx = dx; cz = R; nx = 0; nz = 1;
+            } else {
+              const kx = curK * dx;
+              const hs = Math.sin(kx * 0.5);
+              cx = Math.sin(kx) / curK;
+              cz = R - (2 * hs * hs) / curK;
+              nx = Math.sin(kx);
+              nz = Math.cos(kx);
+            }
+            const o = instCount * 8;
+            dArr[o + 0] = cx;
+            dArr[o + 1] = 14 * U;
+            dArr[o + 2] = cz;
+            dArr[o + 3] = dotSize;
+            dArr[o + 4] = nz;
+            dArr[o + 5] = 0;
+            dArr[o + 6] = -nx;
+            dArr[o + 7] = fade;
+            instCount++;
+          }
+          if (instCount > 0) {
+            gl.bindVertexArray(dotInstMesh.vao);
+            gl.bindBuffer(gl.ARRAY_BUFFER, dotInstMesh.instBuf);
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, dArr.subarray(0, instCount * 8));
+            gl.uniform3f(railInstU.uCol, 0.16, 0.62, 1.0);
+            gl.drawArraysInstanced(gl.TRIANGLES, 0, dotInstMesh.count, instCount);
+          }
+
+          // Electric-Cyan Focus Square Marker at Front Centre
+          if (pOpen < 0.92) {
+            const mSize = 15 * U;
+            const sArr = sqInstMesh.data;
+            sArr[0] = 0; sArr[1] = 14 * U; sArr[2] = R + 2; sArr[3] = mSize;
+            sArr[4] = 1; sArr[5] = 0; sArr[6] = 0; sArr[7] = pOpen;
+            gl.bindVertexArray(sqInstMesh.vao);
+            gl.bindBuffer(gl.ARRAY_BUFFER, sqInstMesh.instBuf);
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, sArr.subarray(0, 8));
+            gl.uniform3f(railInstU.uCol, 0.22, 0.88, 1.0);
+            gl.drawArraysInstanced(gl.TRIANGLES, 0, sqInstMesh.count, 1);
+
+            const inSize = mSize - 6 * U;
+            sArr[0] = 0; sArr[1] = 14 * U; sArr[2] = R + 3.2; sArr[3] = inSize;
+            sArr[4] = 1; sArr[5] = 0; sArr[6] = 0; sArr[7] = pOpen;
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, sArr.subarray(0, 8));
+            gl.uniform3f(railInstU.uCol, 0.02, 0.03, 0.06);
+            gl.drawArraysInstanced(gl.TRIANGLES, 0, sqInstMesh.count, 1);
+          }
+
+          // ─── Update Floating Card Index Numbers & Thumbnails ───
+          for (let i = 0; i < prints.length; i++) {
+            const p = prints[i];
+            const sp = numberSpans[i];
+            const dx = wrapSigned(p.centerPx - ringArc, CIRC);
+            const ang = dx / R;
+            const leadX = dx - p.wPx * 0.5 + 8 * U;
+            let px, pz;
+            if (Math.abs(curK) < 1e-6) {
+              px = leadX; pz = R;
+            } else {
+              const kx = curK * leadX;
+              const hs = Math.sin(kx * 0.5);
+              px = Math.sin(kx) / curK;
+              pz = R - (2 * hs * hs) / curK;
+            }
+            const sc = projectToScreen(vp, px, 28 * U, pz);
+            if (!sc || sc.x < 10 || sc.x > W - 30 || sc.y < 68 || sc.y > H - 56) {
+              sp.style.opacity = '0';
+              continue;
+            }
+            const op = (0.28 + 0.72 * smoothstep((Math.cos(ang * (1 - flat)) + 0.2) / 0.7)) * (1 - p.roll) * (1 - pOpen);
+            sp.classList.toggle('is-front', i === frontIdx);
+            sp.style.opacity = op.toFixed(3);
+            sp.style.transform = `translate3d(${sc.x.toFixed(1)}px, ${(sc.y - 8).toFixed(1)}px, 0)`;
+          }
+
+          if (openIdx >= 0 && tier === 'wide') {
+            const p = prints[openIdx];
+            const box = getOpenBox(p);
+            const left = Math.max(16, box.cx + openSlide - (p.wPx * box.zoom) / 2);
+            const top = box.top + p.hPx * box.zoom + box.thumbGap;
+            thumbsEl.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
+          }
+        }
+        requestAnimationFrame(frameLoop);
+      })();
+    </script>
+  </body>
+</html>
